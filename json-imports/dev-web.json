@@ -1,0 +1,98 @@
+{
+  "categories": [
+    {
+      "name": "Web Development",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "MDN Web Docs",
+          "url": "https://developer.mozilla.org/"
+        },
+        {
+          "name": "Can I use",
+          "url": "https://caniuse.com/"
+        },
+        {
+          "name": "W3C",
+          "url": "https://www.w3.org/"
+        },
+        {
+          "name": "WHATWG",
+          "url": "https://whatwg.org/"
+        },
+        {
+          "name": "Stack Overflow",
+          "url": "https://stackoverflow.com/"
+        },
+        {
+          "name": "CodePen",
+          "url": "https://codepen.io/"
+        },
+        {
+          "name": "JSFiddle",
+          "url": "https://jsfiddle.net/"
+        },
+        {
+          "name": "CSS-Tricks",
+          "url": "https://css-tricks.com/"
+        }
+      ]
+    },
+    {
+      "name": "Frameworks & Tools",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "Node.js",
+          "url": "https://nodejs.org/"
+        },
+        {
+          "name": "Vite",
+          "url": "https://vite.dev/"
+        },
+        {
+          "name": "React",
+          "url": "https://react.dev/"
+        },
+        {
+          "name": "Vue",
+          "url": "https://vuejs.org/"
+        },
+        {
+          "name": "Svelte",
+          "url": "https://svelte.dev/"
+        },
+        {
+          "name": "Tailwind CSS",
+          "url": "https://tailwindcss.com/"
+        },
+        {
+          "name": "npm",
+          "url": "https://www.npmjs.com/"
+        }
+      ]
+    },
+    {
+      "name": "Hosting & Deployment",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "Cloudflare",
+          "url": "https://www.cloudflare.com/"
+        },
+        {
+          "name": "Netlify",
+          "url": "https://www.netlify.com/"
+        },
+        {
+          "name": "Vercel",
+          "url": "https://vercel.com/"
+        },
+        {
+          "name": "GitHub Pages",
+          "url": "https://pages.github.com/"
+        }
+      ]
+    }
+  ]
+}

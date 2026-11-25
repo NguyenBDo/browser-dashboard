@@ -1,0 +1,2367 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Dashboard
+  </title>
+  <script>
+   /* Apply the saved theme before first paint to avoid a flash. */
+   (function () {
+     var prefersDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+     var initialTheme = prefersDark ? 'dark' : 'light';
+
+     try {
+       var savedState = JSON.parse(localStorage.getItem('dash.v1') || '{}');
+       if (savedState.settings &&
+           (savedState.settings.theme === 'dark' || savedState.settings.theme === 'light')) {
+         initialTheme = savedState.settings.theme;
+       }
+     } catch (error) {
+       // Storage may be unavailable in a privacy-focused browser.
+     }
+
+     document.documentElement.setAttribute('data-theme', initialTheme);
+   })();
+  </script>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --text: #1c2230;
+      --muted: #667085;
+      --border: #dfe3ea;
+      --accent: #2f6fed;
+      --accent-soft: #e6eefd;
+      --on-accent: #ffffff;
+      --danger: #d92d20;
+      color-scheme: light;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #121418;
+      --surface: #1b1e24;
+      --text: #e7e9ee;
+      --muted: #9aa3b2;
+      --border: #2a2f39;
+      --accent: #6b9bff;
+      --accent-soft: #232c42;
+      --on-accent: #0b1220;
+      --danger: #f97066;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+
+    .warn {
+      background: var(--danger);
+      color: #fff;
+      padding: 8px 24px;
+      font-size: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 24px 8px;
+    }
+
+    .search {
+      position: relative;
+      flex: 1 1 440px;
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .search:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      outline: 0;
+      padding: 11px 12px;
+    }
+
+    .chip {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .chip:hover {
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    #modeBtn {
+      border-right: 1px solid var(--border);
+      border-radius: 10px 0 0 10px;
+      min-width: 70px;
+    }
+
+    .search.web #modeBtn {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .engine-wrap { position: relative; }
+
+    .go {
+      margin: 4px;
+      padding: 6px 14px;
+      border: 0;
+      border-radius: 7px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 600;
+    }
+
+    .go:hover:not(:disabled) { filter: brightness(1.08); }
+    .go:disabled {
+      background: var(--accent-soft);
+      color: var(--muted);
+      cursor: default;
+    }
+
+    .dd {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      z-index: 20;
+      min-width: 200px;
+      margin: 0;
+      padding: 4px;
+      list-style: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, .18);
+    }
+
+    .dd li {
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .dd li.hi { background: var(--accent-soft); }
+
+    .dd-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .dd .icon,
+    .dd .letter {
+      width: 20px;
+      height: 20px;
+      font-size: 12px;
+    }
+
+    .chip .icon,
+    .chip .letter {
+      width: 18px;
+      height: 18px;
+      font-size: 11px;
+    }
+
+    .letter.local {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .dd li.sep {
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+      border-radius: 6px 6px 0 0;
+    }
+
+    .dd li .tick { color: var(--accent); }
+
+    .actions { display: flex; gap: 8px; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .btn:hover { border-color: var(--accent); }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .btn.danger { color: var(--danger); }
+
+    .btn.small {
+      padding: 3px 8px;
+      font-size: 13px;
+    }
+
+    .btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: .45;
+      cursor: default;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 4px 24px 72px;
+    }
+
+    .cat { margin-top: 24px; }
+
+    .cat-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .cat-head h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .cat-tools { display: flex; gap: 6px; }
+
+    .cat-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: 0;
+      padding: 2px 0;
+      margin: 0;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      color: inherit;
+      border-radius: 4px;
+    }
+
+    .cat-toggle:hover:not(:disabled) { color: var(--text); }
+    .cat-toggle:disabled { cursor: default; }
+    .cat-toggle .chev { font-size: 9px; width: 10px; }
+
+    .cat-toggle .count {
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .tile-wrap { position: relative; min-width: 0; }
+
+    .tile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .tile:hover { border-color: var(--accent); }
+
+    .tile.sel {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .tile .name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .editing .tile {
+      border-style: dashed;
+      cursor: grab;
+    }
+
+    .tile-wrap.dragging { opacity: .4; }
+
+    .tile-wrap.before .tile {
+      box-shadow: -5px 0 0 var(--accent);
+    }
+
+    .cat.drop {
+      outline: 2px dashed var(--accent);
+      outline-offset: 8px;
+      border-radius: 10px;
+    }
+
+    .icon,
+    .letter {
+      width: 24px;
+      height: 24px;
+      flex: none;
+      border-radius: 6px;
+    }
+
+    .letter {
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .x {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      line-height: 1;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--danger);
+    }
+
+    .x:hover { border-color: var(--danger); }
+
+    .add-tile {
+      padding: 10px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      text-align: left;
+    }
+
+    .add-tile:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .empty { color: var(--muted); padding: 32px 0; }
+    .foot { margin-top: 32px; }
+
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 20px;
+      width: min(440px, 92vw);
+    }
+
+    dialog.wide {
+      width: min(600px, 94vw);
+      max-height: 90vh;
+      overflow: auto;
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, .45); }
+
+    dialog h3 {
+      margin: 0 0 14px;
+      font-size: 17px;
+    }
+
+    #askMsg { margin: 0 0 14px; }
+
+    dialog h4 {
+      margin: 20px 0 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    label input:not([type=checkbox]),
+    label select {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    label.check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row.end { justify-content: flex-end; margin-top: 8px; }
+
+    .err {
+      color: var(--danger);
+      font-size: 13px;
+      margin: 0 0 8px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 4px 0 0;
+    }
+
+    .version { text-align: right; margin-top: 14px; }
+
+    .eng-list {
+      list-style: none;
+      margin: 0 0 10px;
+      padding: 0;
+    }
+
+    .eng-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eng-list .u {
+      color: var(--muted);
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 260px;
+    }
+
+    .add-eng {
+      display: grid;
+      grid-template-columns: 1fr 2fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .add-eng label { margin: 0; }
+
+    table.keys {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+
+    table.keys td {
+      padding: 4px 0;
+      vertical-align: top;
+    }
+
+    table.keys td:first-child {
+      white-space: nowrap;
+      padding-right: 16px;
+    }
+
+    kbd {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 0 6px;
+      font: 12px ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    table.keys.sc td {
+      white-space: normal;
+      padding: 6px 12px 6px 0;
+      vertical-align: middle;
+    }
+
+    table.keys.sc td:last-child {
+      text-align: right;
+      padding-right: 0;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, .25);
+    }
+
+    .toast button {
+      background: none;
+      border: 0;
+      color: inherit;
+      text-decoration: underline;
+      padding: 0;
+    }
+
+    @media (max-width: 560px) {
+      .topbar,
+      main {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .add-eng { grid-template-columns: 1fr; }
+    }
+  </style>
+ </head>
+ <body>
+  <div class="warn" hidden="" id="warn">
+   This browser is blocking local storage, so changes can't be saved. Use Settings &rarr; Export to back up your links.
+  </div>
+  <header class="topbar">
+   <div class="search" id="search">
+    <button class="chip" id="modeBtn" title="Switch between link filter and web search (Ctrl+Space)" type="button">
+    </button>
+    <input aria-label="Search" autocomplete="off" id="q" spellcheck="false" type="text"/>
+    <div class="engine-wrap">
+     <button aria-expanded="false" aria-haspopup="listbox" class="chip" id="engineBtn" title="Choose search engine (Ctrl+/)" type="button">
+     </button>
+     <ul aria-label="Search engines" class="dd" hidden="" id="dd" role="listbox">
+     </ul>
+    </div>
+    <button class="go" disabled="" id="goBtn" type="button">
+     Search
+    </button>
+   </div>
+   <div class="actions">
+    <button class="btn" id="addBtn" type="button">
+     + Link
+    </button>
+    <button aria-pressed="false" class="btn" id="editBtn" type="button">
+     Edit
+    </button>
+    <button class="btn" id="setBtn" type="button">
+     Settings
+    </button>
+    <button aria-label="Toggle dark mode" class="btn" id="themeBtn" title="Toggle dark / light mode" type="button">
+    </button>
+   </div>
+  </header>
+  <main id="main">
+  </main>
+  <div class="toast" hidden="" id="toast" role="status">
+  </div>
+  <!-- Add / edit link -->
+  <dialog id="linkDlg">
+   <form id="linkForm" method="dialog">
+    <h3 id="linkTitle">
+     Add link
+    </h3>
+    <label>
+     Name
+     <input autocomplete="off" id="lName" maxlength="60" placeholder="Optional, defaults to the site name"/>
+    </label>
+    <label>
+     Web address
+     <input autocomplete="off" id="lUrl" placeholder="example.com" required=""/>
+    </label>
+    <label>
+     Category
+     <select id="lCatSel">
+     </select>
+    </label>
+    <label hidden="" id="lNewWrap">
+     New category name
+     <input autocomplete="off" id="lNewCat" maxlength="60"/>
+    </label>
+    <p class="err" hidden="" id="lErr">
+    </p>
+    <div class="row end">
+     <button class="btn" data-close="" type="button">
+      Cancel
+     </button>
+     <button class="btn primary" type="submit">
+      Save
+     </button>
+    </div>
+   </form>
+  </dialog>
+  <!-- Add / rename category -->
+  <dialog id="catDlg">
+   <form id="catForm" method="dialog">
+    <h3 id="catTitle">
+     Add category
+    </h3>
+    <label>
+     Name
+     <input autocomplete="off" id="cName" maxlength="60" required=""/>
+    </label>
+    <div class="row end">
+     <button class="btn" data-close="" type="button">
+      Cancel
+     </button>
+     <button class="btn primary" type="submit">
+      Save
+     </button>
+    </div>
+   </form>
+  </dialog>
+  <!-- Settings -->
+  <dialog class="wide" id="setDlg">
+   <h3>
+    Settings
+   </h3>
+   <h4>
+    General
+   </h4>
+   <label class="check">
+    <input id="sFocus" type="checkbox"/>
+    Focus the search bar when the page opens
+   </label>
+   <p class="hint">
+    Some browsers keep the cursor in the address bar when a page opens as a new tab or home page, and a web page can't override that.
+   </p>
+   <h4>
+    Links
+   </h4>
+   <label>
+    When I click a link
+    <select id="sNewTab">
+     <option value="1">
+      Open in a new tab
+     </option>
+     <option value="0">
+      Open in the current tab
+     </option>
+    </select>
+   </label>
+   <label class="check">
+    <input id="sIcons" type="checkbox"/>
+    Show website icons
+   </label>
+   <label>
+    Icon source
+    <select id="sIconSrc">
+     <option value="google">
+      Google favicon service
+     </option>
+     <option value="ddg">
+      DuckDuckGo favicon service
+     </option>
+    </select>
+   </label>
+   <p class="hint">
+    Icons are fetched from the chosen service, which sees the domains of your links. Turn icons off to fetch nothing and show a letter instead.
+   </p>
+   <h4>
+    Search engines
+   </h4>
+   <ul class="eng-list" id="engList">
+   </ul>
+   <form class="add-eng" id="engForm">
+    <label>
+     Name
+     <input autocomplete="off" id="eName" maxlength="40" required=""/>
+    </label>
+    <label>
+     URL (use %s for the query)
+     <input autocomplete="off" id="eUrl" placeholder="https://example.com/search?q=%s" required=""/>
+    </label>
+    <button class="btn" type="submit">
+     Add
+    </button>
+   </form>
+   <p class="err" hidden="" id="eErr">
+   </p>
+   <h4>
+    Backup
+   </h4>
+   <div class="row">
+    <button class="btn" id="exportBtn" type="button">
+     Export JSON
+    </button>
+    <button class="btn" id="importCleanBtn" title="Replace all current categories and links with the ones in a JSON file" type="button">
+     Clean import
+    </button>
+    <button class="btn" id="importMergeBtn" title="Add the links in a JSON file to your existing categories" type="button">
+     Merge import
+    </button>
+    <button class="btn danger" id="resetBtn" type="button">
+     Reset to defaults
+    </button>
+    <input accept="application/json,.json" hidden="" id="importFile" type="file"/>
+   </div>
+   <p class="err" hidden="" id="dataErr">
+   </p>
+   <p class="hint">
+    <strong>
+     Clean import
+    </strong>
+    removes all your current categories and links and puts the ones from the JSON file in their place.
+    <strong>
+     Merge import
+    </strong>
+    adds the file's links to your existing categories (matched by name, ignoring upper and lower case; a link already in that category is skipped) and creates a new category for any name you don't have yet. Both show an Undo button right after.
+   </p>
+   <p class="hint">
+    Your data lives in this browser's local storage for this file. Clearing site data or moving the file can lose it, so export a backup now and then.
+   </p>
+   <h4>
+    Keyboard shortcuts
+   </h4>
+   <table class="keys sc" id="scTable">
+   </table>
+   <p class="err" hidden="" id="scErr">
+   </p>
+   <p class="hint">
+    Click Change, then press the new keys. Each shortcut can use up to 3 keys, for example Ctrl + Shift + K (modifier keys count as keys). Some combinations are reserved by your browser or operating system and can't be captured by a web page.
+   </p>
+   <div class="row">
+    <button class="btn" id="resetScBtn" type="button">
+     Reset shortcuts to default
+    </button>
+   </div>
+   <table class="keys" style="margin-top:14px">
+    <tr>
+     <td>
+      <kbd>
+       Enter
+      </kbd>
+     </td>
+     <td>
+      Open the highlighted link, or run the web search
+     </td>
+    </tr>
+    <tr>
+     <td>
+      <kbd>
+       Shift
+      </kbd>
+      +
+      <kbd>
+       Enter
+      </kbd>
+     </td>
+     <td>
+      Same, but in the opposite tab behaviour
+     </td>
+    </tr>
+    <tr>
+     <td>
+      <kbd>
+       &uarr;
+      </kbd>
+      <kbd>
+       &darr;
+      </kbd>
+     </td>
+     <td>
+      Change the highlighted link while filtering, or move in the engine list
+     </td>
+    </tr>
+    <tr>
+     <td>
+      <kbd>
+       Esc
+      </kbd>
+     </td>
+     <td>
+      Clear the search, then leave the search bar (or close the engine list)
+     </td>
+    </tr>
+   </table>
+   <div class="row end">
+    <button class="btn primary" data-close="" type="button">
+     Close
+    </button>
+   </div>
+   <p class="hint version" id="verTxt">
+   </p>
+  </dialog>
+  <!-- In-page confirmation (browser confirm() boxes are blocked in some viewers, so they are not used) -->
+  <dialog id="askDlg">
+   <h3 id="askTitle">
+    Are you sure?
+   </h3>
+   <p id="askMsg">
+   </p>
+   <div class="row end">
+    <button class="btn" id="askNo" type="button">
+     Cancel
+    </button>
+    <button class="btn danger" id="askYes" type="button">
+     OK
+    </button>
+   </div>
+  </dialog>
+  <script id="default-template" type="application/json">
+   {
+  "categories": [
+    {
+      "name": "Search & Reference",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "Google",
+          "url": "https://www.google.com/"
+        },
+        {
+          "name": "Google Images",
+          "url": "https://images.google.com/"
+        },
+        {
+          "name": "Wikipedia",
+          "url": "https://www.wikipedia.org/"
+        },
+        {
+          "name": "Google Translate",
+          "url": "https://translate.google.com/"
+        }
+      ]
+    },
+    {
+      "name": "Maps & Travel",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "Google Maps",
+          "url": "https://maps.google.com/"
+        },
+        {
+          "name": "9292",
+          "url": "https://9292.nl/"
+        },
+        {
+          "name": "NS",
+          "url": "https://www.ns.nl/"
+        }
+      ]
+    },
+    {
+      "name": "Weather",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "Weather.com",
+          "url": "https://weather.com/"
+        },
+        {
+          "name": "Buienradar",
+          "url": "https://www.buienradar.nl/"
+        },
+        {
+          "name": "KNMI",
+          "url": "https://www.knmi.nl/"
+        }
+      ]
+    },
+    {
+      "name": "Media",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "YouTube",
+          "url": "https://www.youtube.com/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <script>
+   (() => {
+  'use strict';
+
+  const KEY = 'dash.v1';
+  const VERSION = 'V-2026-11-25/001'; // V-yyyy-mm-dd/nnn: date of the build, then a counter for that day
+  const queryElement = (selector) => document.querySelector(selector);
+  const createId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
+
+  /* ---------- helpers ---------- */
+  function createElement(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    for (const k in (props || {})) {
+      const v = props[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const c of kids.flat())
+      if (c != null && c !== false) el.append(c);
+    return el;
+  }
+
+  function normalizeUrl(v) {
+    v = String(v || '').trim();
+    if (!v) return null;
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = 'https://' + v;
+    try {
+      const u = new URL(v);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+      return u.href;
+    } catch (e) {
+      return null;
+    }
+  }
+  const getHostname = (u) => {
+    try {
+      return new URL(u).hostname.replace(/^www\./, '');
+    } catch (e) {
+      return u;
+    }
+  };
+  const nameToColor = (s) => {
+    let n = 0;
+    for (const ch of s) n = (n * 31 + ch.charCodeAt(0)) % 360;
+    return `hsl(${n} 45% 42%)`;
+  };
+
+  /* ---------- data ---------- */
+  const DEFAULT_ENGINES = () => [{
+    id: 'google',
+    name: 'Google',
+    url: 'https://www.google.com/search?q=%s'
+  }, {
+    id: 'bing',
+    name: 'Bing',
+    url: 'https://www.bing.com/search?q=%s'
+  }, {
+    id: 'ddg',
+    name: 'DuckDuckGo',
+    url: 'https://duckduckgo.com/?q=%s'
+  }, {
+    id: 'yahoo',
+    name: 'Yahoo',
+    url: 'https://search.yahoo.com/search?p=%s'
+  }, {
+    id: 'ecosia',
+    name: 'Ecosia',
+    url: 'https://www.ecosia.org/search?q=%s'
+  }, {
+    id: 'brave',
+    name: 'Brave Search',
+    url: 'https://search.brave.com/search?q=%s'
+  }, {
+    id: 'startpage',
+    name: 'Startpage',
+    url: 'https://www.startpage.com/do/search?q=%s'
+  }, ];
+
+  /* Keyboard shortcuts: a combo is modifiers + one key, at most 3 keys in total. */
+  const MOD_ORDER = ['ctrl', 'alt', 'shift', 'meta'];
+  const MOD_LABEL = {
+    ctrl: 'Ctrl',
+    alt: 'Alt',
+    shift: 'Shift',
+    meta: 'Meta'
+  };
+  const KEY_LABEL = {
+    ' ': 'Space',
+    Escape: 'Esc',
+    ArrowUp: '↑',
+    ArrowDown: '↓',
+    ArrowLeft: '←',
+    ArrowRight: '→'
+  };
+  const SC_ACTIONS = [{
+    id: 'focus',
+    label: 'Focus the search bar'
+  }, {
+    id: 'engines',
+    label: 'Open the search engine list'
+  }, {
+    id: 'mode',
+    label: 'Switch between link filter and web search'
+  }, ];
+  const DEFAULT_SHORTCUTS = () => ({
+    focus: {
+      mods: [],
+      key: '/'
+    },
+    engines: {
+      mods: ['ctrl'],
+      key: '/'
+    },
+    mode: {
+      mods: ['ctrl'],
+      key: ' '
+    },
+  });
+  const keyLabel = (k) => KEY_LABEL[k] || (k.length === 1 ? k.toUpperCase() : k);
+  const comboParts = (b) => [...b.mods.map((m) => MOD_LABEL[m]), keyLabel(b.key)];
+  const fmtText = (b) => comboParts(b).join('+');
+
+  function validShortcut(b) {
+    return !!b && Array.isArray(b.mods) && typeof b.key === 'string' && b.key.length > 0 &&
+      b.mods.every((m) => MOD_ORDER.includes(m)) && new Set(b.mods).size + 1 <= 3;
+  }
+
+  function matchKey(e, b) {
+    if (!b) return false;
+    const has = (m) => b.mods.includes(m);
+    if (e.ctrlKey !== has('ctrl') || e.altKey !== has('alt') || e.metaKey !== has('meta')) return false;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (!(k === b.key || (b.code && e.code === b.code))) return false;
+    if (e.shiftKey === has('shift')) return true;
+    // Shift may only be needed to type the symbol itself on this keyboard layout (e.g. "/" on some layouts)
+    return e.shiftKey && !has('shift') && k === b.key && k.length === 1 && !/[a-z0-9\s]/i.test(k);
+  }
+
+  const defaultSettings = () => ({
+    newTab: true,
+    icons: true,
+    iconSource: 'google',
+    theme: null,
+    engine: 'google',
+    mode: 'web',
+    focusOnLoad: true,
+    engines: DEFAULT_ENGINES(),
+    shortcuts: DEFAULT_SHORTCUTS(),
+    migrated: ['llm-gemini-copilot', 'engines-extra'],
+  });
+
+  // Clean up a list of categories (from a save, a backup or an imported file).
+  // fresh = true gives every category and link a new id, so imported data can never clash with existing ids.
+  function sanitizeCategories(list, fresh) {
+    return list.map((c) => ({
+      id: fresh ? createId() : String((c && c.id) || createId()),
+      name: String((c && c.name) || 'Untitled').slice(0, 60),
+      collapsed: !!(c && c.collapsed),
+      links: (c && Array.isArray(c.links) ? c.links : []).map((l) => {
+        const url = normalizeUrl(l && l.url);
+        return url ? {
+          id: fresh ? createId() : String(l.id || createId()),
+          name: String(l.name || getHostname(url)).slice(0, 60),
+          url
+        } : null;
+      }).filter(Boolean),
+    }));
+  }
+
+  // First-run content is the "template" list embedded in this page (<script id="default-template">).
+  // If that block is missing, empty or unreadable, the dashboard simply starts empty.
+  function bundledTemplate() {
+    try {
+      const el = document.getElementById('default-template');
+      if (!el) return [];
+      const data = JSON.parse(el.textContent);
+      return sanitizeCategories(Array.isArray(data) ? data : data.categories);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function defaultState() {
+    return {
+      categories: bundledTemplate(),
+      settings: defaultSettings()
+    };
+  }
+
+  /* One-time upgrades for dashboards saved by an older version of this file. */
+  function migrate(s) {
+    const done = s.settings.migrated;
+    if (!done.includes('engines-extra')) {
+      const host = (u) => {
+        try {
+          return new URL(u.replace('%s', 'x')).hostname.replace(/^www\./, '');
+        } catch (e) {
+          return u;
+        }
+      };
+      for (const e of DEFAULT_ENGINES().slice(3)) {
+        const taken = s.settings.engines.some((x) => x.id === e.id || host(x.url) === host(e.url));
+        if (!taken) s.settings.engines.push(e);
+      }
+      done.push('engines-extra');
+    }
+    return s;
+  }
+
+  function sanitize(s) {
+    const d = {
+      settings: defaultSettings()
+    };
+    if (!s || !Array.isArray(s.categories)) throw new Error('This file is not a valid dashboard backup.');
+    const categories = sanitizeCategories(s.categories);
+    const st = Object.assign({}, d.settings, s.settings || {});
+    let engines = Array.isArray(st.engines) ? st.engines.filter((e) => e && e.name && typeof e.url === 'string' && /^https?:\/\/.+%s/i.test(e.url))
+      .map((e) => ({
+        id: String(e.id || createId()),
+        name: String(e.name).slice(0, 40),
+        url: e.url
+      })) : [];
+    if (!engines.length) engines = DEFAULT_ENGINES();
+    st.engines = engines;
+    if (!engines.some((e) => e.id === st.engine)) st.engine = engines[0].id;
+    st.theme = st.theme === 'dark' || st.theme === 'light' ? st.theme : null;
+    st.newTab = !!st.newTab;
+    st.focusOnLoad = st.focusOnLoad !== false;
+    st.mode = st.mode === 'links' ? 'links' : 'web'; // last used search type; first run = web (Google)
+    st.icons = !!st.icons;
+    st.iconSource = st.iconSource === 'ddg' ? 'ddg' : 'google';
+    const dsc = DEFAULT_SHORTCUTS(),
+      sc = {};
+    for (const a in dsc) {
+      const b = st.shortcuts && st.shortcuts[a];
+      sc[a] = validShortcut(b) ?
+        Object.assign({
+          mods: MOD_ORDER.filter((m) => b.mods.includes(m)),
+          key: String(b.key)
+        }, b.code ? {
+          code: String(b.code)
+        } : {}) :
+        dsc[a];
+    }
+    st.shortcuts = sc;
+    // Read from the saved settings only: the defaults already count as migrated, saved older data does not.
+    const savedMig = s.settings && s.settings.migrated;
+    st.migrated = Array.isArray(savedMig) ? savedMig.filter((x) => typeof x === 'string') : [];
+    return migrate({
+      categories,
+      settings: st
+    });
+  }
+
+  let storageOk = true;
+  try {
+    localStorage.setItem('dash.test', '1');
+    localStorage.removeItem('dash.test');
+  } catch (e) {
+    storageOk = false;
+  }
+
+  function load() {
+    let raw = null;
+    try {
+      raw = localStorage.getItem(KEY);
+    } catch (e) {}
+    if (raw) {
+      try {
+        return sanitize(JSON.parse(raw));
+      } catch (e) {
+        try {
+          localStorage.setItem(KEY + '.bak', raw);
+        } catch (e2) {}
+      }
+    }
+    return defaultState();
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      storageOk = true;
+    } catch (e) {
+      storageOk = false;
+    }
+    queryElement('#warn').hidden = storageOk;
+  }
+
+  let state = load();
+
+  /* ---------- UI state ---------- */
+  let editing = false;
+  let mode = state.settings.mode; // 'links' (filter local links) or 'web'
+  let query = '';
+  let sel = 0;
+  let selReset = true;
+  let matches = []; // [{link, el}] currently visible while filtering
+  let ddOpen = false,
+    ddIdx = 0;
+
+  const searchInput = queryElement('#q'),
+    modeBtn = queryElement('#modeBtn'),
+    engineBtn = queryElement('#engineBtn'),
+    dd = queryElement('#dd'),
+    search = queryElement('#search'),
+    goBtn = queryElement('#goBtn');
+
+  const engines = () => state.settings.engines;
+  const currentEngine = () => engines().find((e) => e.id === state.settings.engine) || engines()[0];
+
+  /* ---------- opening ---------- */
+  function openUrl(url, invert) {
+    const newTab = state.settings.newTab !== !!invert;
+    if (newTab) window.open(url, '_blank', 'noopener,noreferrer');
+    else window.location.href = url;
+  }
+
+  /* ---------- theme ---------- */
+  const sysDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function applyTheme() {
+    const t = state.settings.theme || (sysDark.matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', t);
+    queryElement('#themeBtn').textContent = t === 'dark' ? '\u2600' : '\u263E';
+  }
+  queryElement('#themeBtn').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    state.settings.theme = cur === 'dark' ? 'light' : 'dark';
+    save();
+    applyTheme();
+  });
+  sysDark.addEventListener('change', applyTheme);
+
+  /* ---------- rendering ---------- */
+  function iconEl(link) {
+    const letter = createElement('span', {
+      class: 'letter',
+      'aria-hidden': 'true',
+      text: (link.name.trim()[0] || '?').toUpperCase(),
+      style: 'background:' + nameToColor(link.name)
+    });
+    if (!state.settings.icons) return letter;
+    const host = getHostname(link.url);
+    const src = state.settings.iconSource === 'ddg' ?
+      `https://icons.duckduckgo.com/ip3/${encodeURIComponent(host)}.ico` :
+      `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
+    const img = createElement('img', {
+      class: 'icon',
+      src,
+      alt: '',
+      width: 24,
+      height: 24,
+      loading: 'lazy',
+      referrerpolicy: 'no-referrer'
+    });
+    img.addEventListener('error', () => img.replaceWith(letter));
+    return img;
+  }
+
+  /* ---------- drag a link to another category (edit mode) ---------- */
+  let drag = null;
+
+  function wireDrop(section, catId) {
+    const clearBefore = () => document.querySelectorAll('.tile-wrap.before').forEach((x) => x.classList.remove('before'));
+    section.addEventListener('dragover', (e) => {
+      if (!drag) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      const t = e.target.closest && e.target.closest('.tile-wrap');
+      clearBefore();
+      if (t && t.dataset.link !== drag.linkId) t.classList.add('before');
+      if (!section.classList.contains('drop')) {
+        document.querySelectorAll('.cat.drop').forEach((x) => x.classList.remove('drop'));
+        section.classList.add('drop');
+      }
+    });
+    section.addEventListener('dragleave', (e) => {
+      if (section.contains(e.relatedTarget)) return;
+      section.classList.remove('drop');
+      clearBefore();
+    });
+    section.addEventListener('drop', (e) => {
+      if (!drag) return;
+      e.preventDefault();
+      const t = e.target.closest && e.target.closest('.tile-wrap');
+      const id = drag.linkId;
+      drag = null;
+      document.querySelectorAll('.dragging, .drop, .before').forEach((x) => x.classList.remove('dragging', 'drop', 'before'));
+      moveLink(id, t ? t.dataset.link : null, catId);
+    });
+  }
+
+  // Drop on a tile = insert before it; drop anywhere else in a category = add to the end.
+  function moveLink(linkId, beforeId, toCatId) {
+    let from = null,
+      link = null,
+      i = -1;
+    for (const c of state.categories) {
+      const k = c.links.findIndex((l) => l.id === linkId);
+      if (k >= 0) {
+        from = c;
+        link = c.links[k];
+        i = k;
+      }
+    }
+    const to = state.categories.find((c) => c.id === toCatId);
+    if (!link || !to || linkId === beforeId) return;
+    from.links.splice(i, 1);
+    let j = beforeId ? to.links.findIndex((l) => l.id === beforeId) : -1;
+    if (j < 0) j = to.links.length;
+    to.links.splice(j, 0, link);
+    if (from === to && j === i) return;
+    save();
+    render();
+    if (from !== to) {
+      toast(`Moved "${link.name}" to "${to.name}"`, () => {
+        to.links.splice(to.links.indexOf(link), 1);
+        from.links.splice(Math.min(i, from.links.length), 0, link);
+        save();
+        render();
+      });
+    }
+  }
+
+  function tile(cat, link) {
+    const a = createElement('a', {
+      class: 'tile',
+      href: link.url,
+      title: link.url,
+      target: state.settings.newTab ? '_blank' : '_self',
+      rel: 'noopener noreferrer',
+    }, iconEl(link), createElement('span', {
+      class: 'name',
+      text: link.name
+    }));
+    a.addEventListener('click', (e) => {
+      if (editing) {
+        e.preventDefault();
+        openLinkDlg(link.id);
+      }
+    });
+    const wrap = createElement('div', {
+      class: 'tile-wrap',
+      'data-link': link.id
+    }, a);
+    if (editing) {
+      a.draggable = true;
+      a.addEventListener('dragstart', (e) => {
+        drag = {
+          linkId: link.id
+        };
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', link.name);
+        setTimeout(() => wrap.classList.add('dragging'), 0);
+      });
+      a.addEventListener('dragend', () => {
+        drag = null;
+        document.querySelectorAll('.dragging, .drop, .before').forEach((x) => x.classList.remove('dragging', 'drop', 'before'));
+      });
+    }
+    if (editing) wrap.append(createElement('button', {
+      class: 'x',
+      type: 'button',
+      title: 'Remove',
+      'aria-label': 'Remove ' + link.name,
+      text: '\u00d7',
+      onclick: () => removeLink(cat.id, link.id)
+    }));
+    return {
+      wrap,
+      a
+    };
+  }
+
+  function render() {
+    const main = queryElement('#main');
+    main.replaceChildren();
+    document.body.classList.toggle('editing', editing);
+    matches = [];
+    const terms = mode === 'links' ? query.trim().toLowerCase().split(/\s+/).filter(Boolean) : [];
+    const filtering = terms.length > 0;
+
+    for (const cat of state.categories) {
+      const links = filtering ?
+        cat.links.filter((l) => {
+          const hay = (l.name + ' ' + getHostname(l.url) + ' ' + cat.name).toLowerCase();
+          return terms.every((t) => hay.includes(t));
+        }) :
+        cat.links;
+      if (filtering && !links.length) continue;
+
+      // A collapsed category is still shown expanded while filtering, so matches are never hidden.
+      const collapsed = !!cat.collapsed && !filtering;
+      const head = createElement('div', {
+        class: 'cat-head'
+      }, createElement('h2', {},
+        createElement('button', {
+            class: 'cat-toggle',
+            type: 'button',
+            'data-cat': cat.id,
+            'aria-expanded': String(!collapsed),
+            disabled: filtering ? true : null,
+            title: collapsed ? 'Expand category' : 'Collapse category',
+            onclick: () => toggleCat(cat.id)
+          },
+          createElement('span', {
+            class: 'chev',
+            'aria-hidden': 'true',
+            text: collapsed ? '▶' : '▼'
+          }),
+          createElement('span', {
+            text: cat.name
+          }),
+          collapsed && createElement('span', {
+            class: 'count',
+            text: `(${cat.links.length})`
+          }))));
+      if (editing) {
+        head.append(createElement('div', {
+            class: 'cat-tools'
+          },
+          createElement('button', {
+            class: 'btn small',
+            type: 'button',
+            title: 'Move up',
+            text: '\u2191',
+            onclick: () => moveCat(cat.id, -1)
+          }),
+          createElement('button', {
+            class: 'btn small',
+            type: 'button',
+            title: 'Move down',
+            text: '\u2193',
+            onclick: () => moveCat(cat.id, 1)
+          }),
+          createElement('button', {
+            class: 'btn small',
+            type: 'button',
+            text: 'Rename',
+            onclick: () => openCatDlg(cat.id)
+          }),
+          createElement('button', {
+            class: 'btn small danger',
+            type: 'button',
+            text: 'Delete',
+            onclick: () => removeCat(cat.id)
+          })));
+      }
+      const grid = createElement('div', {
+        class: 'grid'
+      });
+      for (const link of links) {
+        const t = tile(cat, link);
+        grid.append(t.wrap);
+        if (filtering) matches.push({
+          link,
+          el: t.a
+        });
+      }
+      if (editing && !filtering) grid.append(createElement('button', {
+        class: 'add-tile',
+        type: 'button',
+        text: '+ Add link',
+        onclick: () => openLinkDlg(null, cat.id)
+      }));
+      if (!links.length && !editing) grid.append(createElement('div', {
+        class: 'empty',
+        text: 'No links yet. Use Edit to add some.'
+      }));
+      const section = createElement('section', {
+        class: 'cat'
+      }, head, collapsed ? null : grid);
+      if (editing) wireDrop(section, cat.id);
+      main.append(section);
+    }
+
+    if (!state.categories.length) {
+      main.append(createElement('div', {
+        class: 'empty',
+        text: 'No categories yet. Use "+ Link" to add your first link, or Edit to add a category.'
+      }));
+    } else if (filtering && !matches.length) {
+      main.append(createElement('div', {
+        class: 'empty',
+        text: `No links match "${query.trim()}". Press ${fmtText(state.settings.shortcuts.mode)} to search the web instead.`
+      }));
+    }
+    if (editing && state.categories.length > 1) main.prepend(createElement('p', {
+      class: 'hint',
+      text: 'Drag a link onto another category to move it. Drop it on a link to place it before that one.'
+    }));
+    if (editing) main.append(createElement('div', {
+      class: 'foot'
+    }, createElement('button', {
+      class: 'btn',
+      type: 'button',
+      text: '+ Add category',
+      onclick: () => openCatDlg(null)
+    })));
+
+    if (selReset) {
+      const t = terms.join(' ');
+      const i = matches.findIndex((m) => m.link.name.toLowerCase().startsWith(t));
+      sel = i < 0 ? 0 : i;
+      selReset = false;
+    }
+    if (sel >= matches.length) sel = 0;
+    paintSel();
+    updateGo();
+  }
+
+  function paintSel() {
+    matches.forEach((m, i) => m.el.classList.toggle('sel', i === sel));
+  }
+
+  function moveSel(d) {
+    if (!matches.length) return;
+    sel = (sel + d + matches.length) % matches.length;
+    paintSel();
+    matches[sel].el.scrollIntoView({
+      block: 'nearest'
+    });
+  }
+
+  /* ---------- search bar ---------- */
+  function updateSearchUI() {
+    const eng = currentEngine();
+    const sc = state.settings.shortcuts;
+    modeBtn.textContent = mode === 'links' ? 'Links' : 'Web';
+    modeBtn.title = `Switch between link filter and web search (${fmtText(sc.mode)})`;
+    const curItem = mode === 'links' ? {
+      id: '__local',
+      name: 'Local links'
+    } : eng;
+    engineBtn.replaceChildren(createElement('span', {
+      class: 'dd-name'
+    }, engineIcon(curItem), createElement('span', {
+      text: curItem.name + ' \u25BE'
+    })));
+    engineBtn.title = `Choose search engine (${fmtText(sc.engines)})`;
+    searchInput.placeholder = mode === 'links' ? `Filter your links\u2026   ( ${fmtText(sc.focus)} to focus )` : `Search the web with ${eng.name}\u2026`;
+    search.classList.toggle('web', mode === 'web');
+    updateGo();
+  }
+
+  // The button label follows the mode: "Search" for the web, "Go" to open the highlighted link.
+  function updateGo() {
+    goBtn.textContent = mode === 'web' ? 'Search' : 'Go';
+    goBtn.disabled = !query.trim() || (mode === 'links' && !matches.length);
+    goBtn.title = (mode === 'web' ? `Search with ${currentEngine().name}` : 'Open the highlighted link') + ' (Enter). Shift+click: opposite tab behaviour';
+  }
+
+  function focusSearch() {
+    searchInput.focus();
+    searchInput.select();
+  }
+
+  function setMode(m) {
+    mode = m;
+    state.settings.mode = m;
+    save();
+    selReset = true;
+    updateSearchUI();
+    render();
+  }
+
+  function toggleMode() {
+    setMode(mode === 'links' ? 'web' : 'links');
+    focusSearch();
+  }
+
+  function submitSearch(invert) {
+    if (mode === 'links') {
+      if (query.trim() && matches[sel]) openUrl(matches[sel].link.url, invert);
+    } else if (query.trim()) {
+      const url = currentEngine().url.replace('%s', () => encodeURIComponent(query.trim()));
+      openUrl(url, invert);
+    }
+  }
+
+  searchInput.addEventListener('input', () => {
+    query = searchInput.value;
+    selReset = true;
+    if (mode === 'links') render();
+    else updateGo();
+  });
+  goBtn.addEventListener('click', (e) => {
+    submitSearch(e.shiftKey);
+  });
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.isComposing) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitSearch(e.shiftKey);
+    } else if (e.key === 'Escape') {
+      if (searchInput.value) {
+        searchInput.value = '';
+        query = '';
+        selReset = true;
+        render();
+      } else searchInput.blur();
+    } else if (mode === 'links' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      moveSel(e.key === 'ArrowDown' ? 1 : -1);
+    }
+  });
+  modeBtn.addEventListener('click', toggleMode);
+
+  /* ---------- engine dropdown ---------- */
+  // The list holds "Local links" first, then the search engines.
+  const ddItems = () => [{
+    id: '__local',
+    name: 'Local links'
+  }, ...engines()];
+  const activeId = () => (mode === 'links' ? '__local' : currentEngine().id);
+  // Same icon logic as the link tiles: the site's own icon when icons are on, otherwise a coloured letter.
+  function engineIcon(item) {
+    if (item.id === '__local') return createElement('span', {
+      class: 'letter local',
+      'aria-hidden': 'true',
+      text: '⌂'
+    });
+    return iconEl({
+      name: item.name,
+      url: item.url
+    });
+  }
+
+  function renderDropdown() {
+    const cur = activeId();
+    dd.replaceChildren(...ddItems().map((e, i) => createElement('li', {
+      role: 'option',
+      'aria-selected': String(e.id === cur),
+      class: (i === ddIdx ? 'hi ' : '') + (i === 0 ? 'sep' : ''),
+      onmouseenter: () => {
+        ddIdx = i;
+        paintDropdown();
+      },
+      onclick: () => chooseEngine(i),
+    }, createElement('span', {
+      class: 'dd-name'
+    }, engineIcon(e), createElement('span', {
+      text: e.name
+    })), createElement('span', {
+      class: 'tick',
+      text: e.id === cur ? '\u2713' : ''
+    }))));
+  }
+
+  function paintDropdown() {
+    [...dd.children].forEach((li, i) => li.classList.toggle('hi', i === ddIdx));
+  }
+
+  function openDropdown() {
+    ddOpen = true;
+    ddIdx = Math.max(0, ddItems().findIndex((e) => e.id === activeId()));
+    renderDropdown();
+    dd.hidden = false;
+    engineBtn.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeDropdown() {
+    ddOpen = false;
+    dd.hidden = true;
+    engineBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleDropdown() {
+    ddOpen ? closeDropdown() : openDropdown();
+  }
+
+  function chooseEngine(i) {
+    const item = ddItems()[i];
+    if (item.id === '__local') {
+      closeDropdown();
+      setMode('links');
+      focusSearch();
+      return;
+    }
+    state.settings.engine = item.id;
+    save();
+    closeDropdown();
+    setMode('web');
+    focusSearch();
+  }
+  engineBtn.addEventListener('click', () => {
+    toggleDropdown();
+  });
+  document.addEventListener('click', (e) => {
+    if (ddOpen && !e.target.closest('.engine-wrap')) closeDropdown();
+  });
+
+  /* ---------- global shortcuts ---------- */
+  const isTyping = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+
+  document.addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]')) return;
+    const sc = state.settings.shortcuts;
+
+    // Switch between link filter and web search (last used engine)
+    if (matchKey(e, sc.mode)) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeDropdown();
+      toggleMode();
+      return;
+    }
+
+    // Open the search engine list
+    if (matchKey(e, sc.engines)) {
+      e.preventDefault();
+      e.stopPropagation();
+      focusSearch();
+      toggleDropdown();
+      return;
+    }
+
+    if (ddOpen) {
+      if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'Tab'].includes(e.key)) {
+        e.preventDefault();
+        e.stopPropagation();
+        const n = ddItems().length;
+        if (e.key === 'ArrowDown') {
+          ddIdx = (ddIdx + 1) % n;
+          paintDropdown();
+        } else if (e.key === 'ArrowUp') {
+          ddIdx = (ddIdx - 1 + n) % n;
+          paintDropdown();
+        } else if (e.key === 'Enter') chooseEngine(ddIdx);
+        else closeDropdown();
+      }
+      return;
+    }
+
+    // Focus the search bar (a plain-key shortcut is ignored while typing in a field)
+    if (matchKey(e, sc.focus) && (!isTyping(e.target) || sc.focus.mods.some((m) => m !== 'shift'))) {
+      e.preventDefault();
+      focusSearch();
+    }
+  }, true);
+
+  /* ---------- toast ---------- */
+  let toastTimer;
+
+  function hideToast() {
+    clearTimeout(toastTimer);
+    queryElement('#toast').hidden = true;
+  }
+
+  function toast(msg, undo) {
+    const t = queryElement('#toast');
+    t.replaceChildren(...[createElement('span', {
+      text: msg
+    }), undo && createElement('button', {
+      type: 'button',
+      text: 'Undo',
+      onclick: () => {
+        undo();
+        hideToast();
+      }
+    })].filter(Boolean));
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 7000);
+  }
+
+  /* ---------- link / category actions ---------- */
+  function removeLink(catId, linkId) {
+    const cat = state.categories.find((c) => c.id === catId);
+    const i = cat.links.findIndex((l) => l.id === linkId);
+    const [link] = cat.links.splice(i, 1);
+    save();
+    render();
+    toast(`Removed "${link.name}"`, () => {
+      cat.links.splice(Math.min(i, cat.links.length), 0, link);
+      save();
+      render();
+    });
+  }
+
+  function removeCat(catId) {
+    const i = state.categories.findIndex((c) => c.id === catId);
+    const [cat] = state.categories.splice(i, 1);
+    save();
+    render();
+    toast(`Deleted category "${cat.name}"`, () => {
+      state.categories.splice(Math.min(i, state.categories.length), 0, cat);
+      save();
+      render();
+    });
+  }
+
+  function toggleCat(catId) {
+    const cat = state.categories.find((c) => c.id === catId);
+    cat.collapsed = !cat.collapsed;
+    save();
+    render();
+    const btn = document.querySelector(`[data-cat="${catId}"]`);
+    if (btn) btn.focus();
+  }
+
+  function moveCat(catId, d) {
+    const i = state.categories.findIndex((c) => c.id === catId),
+      j = i + d;
+    if (j < 0 || j >= state.categories.length) return;
+    [state.categories[i], state.categories[j]] = [state.categories[j], state.categories[i]];
+    save();
+    render();
+  }
+  const findCatByName = (name) => state.categories.find((c) => c.name.toLowerCase() === name.toLowerCase());
+
+  /* ---------- link dialog ---------- */
+  const linkDlg = queryElement('#linkDlg'),
+    lName = queryElement('#lName'),
+    lUrl = queryElement('#lUrl'),
+    lCatSel = queryElement('#lCatSel'),
+    lNewCat = queryElement('#lNewCat'),
+    lNewWrap = queryElement('#lNewWrap'),
+    lErr = queryElement('#lErr');
+  let editId = null;
+
+  function syncNewCat() {
+    const isNew = lCatSel.value === '__new';
+    lNewWrap.hidden = !isNew;
+    lNewCat.required = isNew;
+  }
+  lCatSel.addEventListener('change', () => {
+    syncNewCat();
+    if (!lNewWrap.hidden) lNewCat.focus();
+  });
+
+  function openLinkDlg(linkId, catId) {
+    editId = linkId || null;
+    let link = null,
+      cat = null;
+    if (linkId)
+      for (const c of state.categories) {
+        const l = c.links.find((x) => x.id === linkId);
+        if (l) {
+          link = l;
+          cat = c;
+        }
+      }
+    else if (catId) cat = state.categories.find((c) => c.id === catId);
+    queryElement('#linkTitle').textContent = link ? 'Edit link' : 'Add link';
+    lName.value = link ? link.name : '';
+    lUrl.value = link ? link.url : '';
+    lCatSel.replaceChildren(...state.categories.map((c) => createElement('option', {
+      value: c.id,
+      text: c.name
+    })), createElement('option', {
+      value: '__new',
+      text: '+ New category\u2026'
+    }));
+    lCatSel.value = cat ? cat.id : (state.categories[0] ? state.categories[0].id : '__new');
+    lNewCat.value = '';
+    syncNewCat();
+    lErr.hidden = true;
+    linkDlg.showModal();
+    lUrl.focus();
+  }
+  queryElement('#addBtn').addEventListener('click', () => openLinkDlg(null));
+
+  queryElement('#linkForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fail = (m) => {
+      lErr.textContent = m;
+      lErr.hidden = false;
+    };
+    const url = normalizeUrl(lUrl.value);
+    if (!url) return fail('Enter a valid web address (http or https).');
+    let cat;
+    if (lCatSel.value === '__new') {
+      const nm = lNewCat.value.trim();
+      if (!nm) return fail('Enter a category name.');
+      cat = findCatByName(nm);
+      if (!cat) {
+        cat = {
+          id: createId(),
+          name: nm,
+          links: []
+        };
+        state.categories.push(cat);
+      }
+    } else cat = state.categories.find((c) => c.id === lCatSel.value);
+    const name = lName.value.trim() || getHostname(url);
+
+    if (editId) {
+      let oldCat, link;
+      for (const c of state.categories) {
+        const l = c.links.find((x) => x.id === editId);
+        if (l) {
+          oldCat = c;
+          link = l;
+        }
+      }
+      link.name = name;
+      link.url = url;
+      if (oldCat !== cat) {
+        oldCat.links = oldCat.links.filter((x) => x !== link);
+        cat.links.push(link);
+      }
+    } else cat.links.push({
+      id: createId(),
+      name,
+      url
+    });
+    cat.collapsed = false; // show the category the link was just added to
+    save();
+    render();
+    linkDlg.close();
+  });
+
+  /* ---------- category dialog ---------- */
+  const catDlg = queryElement('#catDlg'),
+    cName = queryElement('#cName');
+  let editCatId = null;
+
+  function openCatDlg(catId) {
+    editCatId = catId;
+    const cat = catId && state.categories.find((c) => c.id === catId);
+    queryElement('#catTitle').textContent = cat ? 'Rename category' : 'Add category';
+    cName.value = cat ? cat.name : '';
+    catDlg.showModal();
+    cName.focus();
+    cName.select();
+  }
+  queryElement('#catForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nm = cName.value.trim();
+    if (!nm) return;
+    if (editCatId) state.categories.find((c) => c.id === editCatId).name = nm;
+    else if (!findCatByName(nm)) state.categories.push({
+      id: createId(),
+      name: nm,
+      links: []
+    });
+    save();
+    render();
+    catDlg.close();
+  });
+
+  /* ---------- edit mode ---------- */
+  queryElement('#editBtn').addEventListener('click', () => {
+    editing = !editing;
+    queryElement('#editBtn').textContent = editing ? 'Done' : 'Edit';
+    queryElement('#editBtn').setAttribute('aria-pressed', String(editing));
+    render();
+  });
+
+  /* ---------- settings ---------- */
+  const setDlg = queryElement('#setDlg');
+
+  function syncSettingsUI() {
+    queryElement('#sNewTab').value = state.settings.newTab ? '1' : '0';
+    queryElement('#sIcons').checked = state.settings.icons;
+    queryElement('#sIconSrc').value = state.settings.iconSource;
+    queryElement('#sIconSrc').disabled = !state.settings.icons;
+    queryElement('#sFocus').checked = state.settings.focusOnLoad;
+    renderEngList();
+    renderShortcuts();
+  }
+
+  function renderEngList() {
+    const list = queryElement('#engList');
+    list.replaceChildren(...engines().map((e) => createElement('li', {},
+      createElement('span', {}, createElement('strong', {
+        text: e.name
+      }), createElement('div', {
+        class: 'u',
+        text: e.url
+      })),
+      createElement('button', {
+        class: 'btn small danger',
+        type: 'button',
+        text: 'Remove',
+        disabled: engines().length <= 1 ? true : null,
+        onclick: () => {
+          state.settings.engines = engines().filter((x) => x.id !== e.id);
+          if (state.settings.engine === e.id) state.settings.engine = state.settings.engines[0].id;
+          save();
+          renderEngList();
+          updateSearchUI();
+        }
+      }))));
+  }
+  /* ---------- editable shortcuts ---------- */
+  let listening = null;
+  const scErr = queryElement('#scErr');
+  const showScErr = (m) => {
+    scErr.textContent = m;
+    scErr.hidden = !m;
+  };
+  const sameCombo = (a, b) => a.key === b.key && a.mods.join() === b.mods.join();
+
+  function validateShortcut(action, b) {
+    if (b.mods.length + 1 > 3) return 'Use at most 3 keys (modifier keys count).';
+    if (!b.mods.some((m) => m !== 'shift')) {
+      if (action !== 'focus') return 'This shortcut also works while you type, so it needs Ctrl, Alt or Meta.';
+      if (['Enter', 'Tab', 'Escape', ' ', 'Backspace', 'Delete', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(b.key)) {
+        return 'That key is needed for normal navigation. Pick another one.';
+      }
+    }
+    for (const a of SC_ACTIONS) {
+      if (a.id !== action && sameCombo(state.settings.shortcuts[a.id], b)) return `Already used for "${a.label}".`;
+    }
+    return '';
+  }
+
+  function renderShortcuts() {
+    queryElement('#scTable').replaceChildren(...SC_ACTIONS.map((a) => {
+      const on = listening === a.id;
+      const keys = on ?
+        createElement('em', {
+          text: 'Press the new keys… (Esc cancels)'
+        }) :
+        createElement('span', {}, comboParts(state.settings.shortcuts[a.id]).flatMap((p, i) => [i ? ' + ' : '', createElement('kbd', {
+          text: p
+        })]));
+      return createElement('tr', {},
+        createElement('td', {
+          text: a.label
+        }),
+        createElement('td', {}, keys),
+        createElement('td', {}, createElement('button', {
+          class: 'btn small',
+          type: 'button',
+          text: on ? 'Cancel' : 'Change',
+          onclick: () => {
+            listening = on ? null : a.id;
+            showScErr('');
+            renderShortcuts();
+          }
+        })));
+    }));
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (!listening) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (['Control', 'Shift', 'Alt', 'Meta', 'AltGraph', 'OS'].includes(e.key)) return;
+    const mods = MOD_ORDER.filter((m) => e[m + 'Key']);
+    if (e.key === 'Escape' && !mods.length) {
+      listening = null;
+      showScErr('');
+      renderShortcuts();
+      return;
+    }
+    const b = {
+      mods,
+      key: e.key.length === 1 ? e.key.toLowerCase() : e.key
+    };
+    if (/^(Key|Digit)/.test(e.code)) b.code = e.code;
+    const err = validateShortcut(listening, b);
+    if (err) {
+      showScErr(err);
+      return;
+    }
+    state.settings.shortcuts[listening] = b;
+    listening = null;
+    showScErr('');
+    save();
+    renderShortcuts();
+    updateSearchUI();
+    render();
+  }, true);
+
+  setDlg.addEventListener('cancel', (e) => {
+    if (listening) e.preventDefault();
+  });
+  setDlg.addEventListener('close', () => {
+    listening = null;
+    showScErr('');
+  });
+  queryElement('#resetScBtn').addEventListener('click', () => {
+    state.settings.shortcuts = DEFAULT_SHORTCUTS();
+    listening = null;
+    showScErr('');
+    save();
+    renderShortcuts();
+    updateSearchUI();
+    render();
+  });
+
+  queryElement('#setBtn').addEventListener('click', () => {
+    syncSettingsUI();
+    setDlg.showModal();
+  });
+  queryElement('#sNewTab').addEventListener('change', (e) => {
+    state.settings.newTab = e.target.value === '1';
+    save();
+    render();
+  });
+  queryElement('#sIcons').addEventListener('change', (e) => {
+    state.settings.icons = e.target.checked;
+    queryElement('#sIconSrc').disabled = !e.target.checked;
+    save();
+    render();
+    updateSearchUI();
+  });
+  queryElement('#sIconSrc').addEventListener('change', (e) => {
+    state.settings.iconSource = e.target.value;
+    save();
+    render();
+    updateSearchUI();
+  });
+  queryElement('#sFocus').addEventListener('change', (e) => {
+    state.settings.focusOnLoad = e.target.checked;
+    save();
+  });
+
+  queryElement('#engForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = queryElement('#eName').value.trim(),
+      url = queryElement('#eUrl').value.trim(),
+      err = queryElement('#eErr');
+    if (!/^https?:\/\/.+/i.test(url) || !url.includes('%s')) {
+      err.textContent = 'The URL must start with http(s):// and contain %s where the search text goes.';
+      err.hidden = false;
+      return;
+    }
+    err.hidden = true;
+    state.settings.engines.push({
+      id: createId(),
+      name,
+      url
+    });
+    save();
+    e.target.reset();
+    renderEngList();
+    updateSearchUI();
+  });
+
+  queryElement('#exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(Object.assign({
+      version: VERSION
+    }, state), null, 2)], {
+      type: 'application/json'
+    });
+    const a = createElement('a', {
+      href: URL.createObjectURL(blob),
+      download: `dashboard-backup-${new Date().toISOString().slice(0, 10)}.json`
+    });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  /* Two import modes share one file picker: "clean" replaces everything, "merge" adds to what is there.
+     A file is { "categories": [ { "name": "...", "links": [ { "name": "...", "url": "..." } ] } ] }
+     (a plain list of categories also works). A full backup made with Export is accepted too. */
+  let importMode = 'clean';
+  queryElement('#importCleanBtn').addEventListener('click', () => {
+    importMode = 'clean';
+    queryElement('#importFile').click();
+  });
+  queryElement('#importMergeBtn').addEventListener('click', () => {
+    importMode = 'merge';
+    queryElement('#importFile').click();
+  });
+
+  const catKey = (s) => s.trim().toLowerCase();
+  const urlKey = (u) => u.toLowerCase().replace(/\/+$/, '');
+
+  // Put incoming links into the existing category with the same name (case-insensitive), or create it.
+  // A link whose address is already in that category is skipped.
+  function mergeCategories(incoming) {
+    const r = {
+      added: 0,
+      skipped: 0,
+      created: 0
+    };
+    for (const c of incoming) {
+      if (!c.links.length) continue;
+      let cat = state.categories.find((x) => catKey(x.name) === catKey(c.name));
+      if (!cat) {
+        cat = {
+          id: createId(),
+          name: c.name.trim() || 'Untitled',
+          collapsed: false,
+          links: []
+        };
+        state.categories.push(cat);
+        r.created++;
+      }
+      const have = new Set(cat.links.map((l) => urlKey(l.url)));
+      for (const l of c.links) {
+        if (have.has(urlKey(l.url))) {
+          r.skipped++;
+          continue;
+        }
+        have.add(urlKey(l.url));
+        cat.links.push(l);
+        r.added++;
+      }
+    }
+    return r;
+  }
+
+  queryElement('#importFile').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    const err = queryElement('#dataErr');
+    err.hidden = true;
+    const how = importMode;
+    const fail = (m) => {
+      err.textContent = 'Import failed: ' + m;
+      err.hidden = false;
+    };
+    let data, cats;
+    try {
+      try {
+        data = JSON.parse(await f.text());
+      } catch (e2) {
+        return fail('this file is not valid JSON.');
+      }
+      if (Array.isArray(data)) data = {
+        categories: data
+      };
+      if (!data || !Array.isArray(data.categories)) return fail('no "categories" list found in this file.');
+      cats = sanitizeCategories(data.categories, true);
+    } catch (e3) {
+      return fail(e3.message);
+    }
+    const nLinks = cats.reduce((n, c) => n + c.links.length, 0);
+    if (!nLinks) return fail('no valid web links found in this file.');
+
+    const snapshot = JSON.stringify(state);
+    const undo = () => {
+      state = sanitize(JSON.parse(snapshot));
+      save();
+      refreshAll();
+    };
+    let msg;
+    if (how === 'clean') {
+      const withSettings = !!data.settings && typeof data.settings === 'object';
+      const ok = await ask('Clean import?',
+        `This removes all your current categories and links and replaces them with the ${nLinks} links in ${cats.length} categories from "${f.name}".` +
+        (withSettings ? ' The settings stored in the file are applied too.' : ' Your settings are kept.'), 'Replace everything');
+      if (!ok) return;
+      if (withSettings) state = sanitize(Object.assign({}, data, {
+        categories: cats
+      }));
+      else state.categories = cats;
+      msg = `Imported ${nLinks} links in ${cats.length} categories`;
+    } else {
+      const r = mergeCategories(cats);
+      msg = `Merged: ${r.added} added, ${r.skipped} already there, ${r.created} new ${r.created === 1 ? 'category' : 'categories'}`;
+    }
+    save();
+    refreshAll();
+    syncSettingsUI();
+    setDlg.close();
+    toast(msg, undo);
+  });
+  queryElement('#resetBtn').addEventListener('click', async () => {
+    if (!(await ask('Reset to defaults?', 'This replaces all your links, categories and settings with the defaults. It cannot be undone.', 'Reset'))) return;
+    queryElement('#dataErr').hidden = true;
+    state = defaultState();
+    save();
+    refreshAll();
+    syncSettingsUI();
+    setDlg.close();
+    toast('Reset to defaults');
+  });
+
+  /* ---------- in-page confirmation dialog ---------- */
+  const askDlg = queryElement('#askDlg');
+
+  function ask(title, message, okLabel) {
+    return new Promise((resolve) => {
+      queryElement('#askTitle').textContent = title;
+      queryElement('#askMsg').textContent = message;
+      queryElement('#askYes').textContent = okLabel || 'OK';
+      let result = false;
+      queryElement('#askYes').onclick = () => {
+        result = true;
+        askDlg.close();
+      };
+      queryElement('#askNo').onclick = () => askDlg.close();
+      askDlg.addEventListener('close', () => resolve(result), {
+        once: true
+      }); // Esc also lands here, as "no"
+      askDlg.showModal();
+      queryElement('#askNo').focus();
+    });
+  }
+
+  /* ---------- dialogs: generic close buttons ---------- */
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-close]');
+    if (b) b.closest('dialog').close();
+  });
+
+  /* ---------- init ---------- */
+  function refreshAll() {
+    mode = state.settings.mode;
+    applyTheme();
+    updateSearchUI();
+    selReset = true;
+    render();
+  }
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEY) {
+      state = load();
+      refreshAll();
+    }
+  });
+
+  queryElement('#verTxt').textContent = 'Version ' + VERSION;
+  save();
+  refreshAll();
+
+  // Focus the search bar when the page opens (setting, on by default).
+  if (state.settings.focusOnLoad) searchInput.focus();
+  window.addEventListener('load', () => {
+    if (state.settings.focusOnLoad && (!document.activeElement || document.activeElement === document.body)) searchInput.focus();
+  });
+})();
+  </script>
+ </body>
+</html>

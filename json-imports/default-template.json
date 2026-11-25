@@ -1,0 +1,72 @@
+{
+  "categories": [
+    {
+      "name": "Search & Reference",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "Google",
+          "url": "https://www.google.com/"
+        },
+        {
+          "name": "Google Images",
+          "url": "https://images.google.com/"
+        },
+        {
+          "name": "Wikipedia",
+          "url": "https://www.wikipedia.org/"
+        },
+        {
+          "name": "Google Translate",
+          "url": "https://translate.google.com/"
+        }
+      ]
+    },
+    {
+      "name": "Maps & Travel",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "Google Maps",
+          "url": "https://maps.google.com/"
+        },
+        {
+          "name": "9292",
+          "url": "https://9292.nl/"
+        },
+        {
+          "name": "NS",
+          "url": "https://www.ns.nl/"
+        }
+      ]
+    },
+    {
+      "name": "Weather",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "Weather.com",
+          "url": "https://weather.com/"
+        },
+        {
+          "name": "Buienradar",
+          "url": "https://www.buienradar.nl/"
+        },
+        {
+          "name": "KNMI",
+          "url": "https://www.knmi.nl/"
+        }
+      ]
+    },
+    {
+      "name": "Media",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "YouTube",
+          "url": "https://www.youtube.com/"
+        }
+      ]
+    }
+  ]
+}

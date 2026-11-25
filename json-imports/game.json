@@ -1,0 +1,60 @@
+{
+  "categories": [
+    {
+      "name": "Game Stores",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "Steam",
+          "url": "https://store.steampowered.com/"
+        },
+        {
+          "name": "Epic Games Store",
+          "url": "https://store.epicgames.com/"
+        },
+        {
+          "name": "GOG",
+          "url": "https://www.gog.com/"
+        },
+        {
+          "name": "itch.io",
+          "url": "https://itch.io/"
+        },
+        {
+          "name": "Xbox Store",
+          "url": "https://www.xbox.com/games/store"
+        },
+        {
+          "name": "PlayStation Store",
+          "url": "https://store.playstation.com/"
+        }
+      ]
+    },
+    {
+      "name": "Gaming Communities & Tools",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "HowLongToBeat",
+          "url": "https://howlongtobeat.com/"
+        },
+        {
+          "name": "PCGamingWiki",
+          "url": "https://www.pcgamingwiki.com/"
+        },
+        {
+          "name": "SteamDB",
+          "url": "https://steamdb.info/"
+        },
+        {
+          "name": "ProtonDB",
+          "url": "https://www.protondb.com/"
+        },
+        {
+          "name": "Reddit Gaming",
+          "url": "https://www.reddit.com/r/gaming/"
+        }
+      ]
+    }
+  ]
+}

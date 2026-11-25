@@ -1,0 +1,56 @@
+{
+  "categories": [
+    {
+      "name": "General Shopping",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "Amazon Netherlands",
+          "url": "https://www.amazon.nl/"
+        },
+        {
+          "name": "bol.com",
+          "url": "https://www.bol.com/"
+        },
+        {
+          "name": "AliExpress",
+          "url": "https://www.aliexpress.com/"
+        },
+        {
+          "name": "eBay",
+          "url": "https://www.ebay.com/"
+        },
+        {
+          "name": "Marktplaats",
+          "url": "https://www.marktplaats.nl/"
+        },
+        {
+          "name": "Tweakers Pricewatch",
+          "url": "https://tweakers.net/pricewatch/"
+        },
+        {
+          "name": "Idealo",
+          "url": "https://www.idealo.nl/"
+        }
+      ]
+    },
+    {
+      "name": "Electronics",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "Coolblue",
+          "url": "https://www.coolblue.nl/"
+        },
+        {
+          "name": "MediaMarkt",
+          "url": "https://www.mediamarkt.nl/"
+        },
+        {
+          "name": "Alternate",
+          "url": "https://www.alternate.nl/"
+        }
+      ]
+    }
+  ]
+}

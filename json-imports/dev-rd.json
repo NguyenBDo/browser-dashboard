@@ -1,0 +1,86 @@
+{
+  "categories": [
+    {
+      "name": "Electronic Components",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "Mouser",
+          "url": "https://www.mouser.nl/"
+        },
+        {
+          "name": "DigiKey",
+          "url": "https://www.digikey.nl/"
+        },
+        {
+          "name": "Farnell",
+          "url": "https://nl.farnell.com/"
+        },
+        {
+          "name": "RS Components",
+          "url": "https://nl.rs-online.com/"
+        },
+        {
+          "name": "TME",
+          "url": "https://www.tme.eu/nl/"
+        },
+        {
+          "name": "LCSC",
+          "url": "https://www.lcsc.com/"
+        }
+      ]
+    },
+    {
+      "name": "Engineering & Component Search",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "Octopart",
+          "url": "https://octopart.com/"
+        },
+        {
+          "name": "Findchips",
+          "url": "https://www.findchips.com/"
+        },
+        {
+          "name": "SnapEDA",
+          "url": "https://www.snapeda.com/"
+        },
+        {
+          "name": "Ultra Librarian",
+          "url": "https://www.ultralibrarian.com/"
+        }
+      ]
+    },
+    {
+      "name": "Development & Documentation",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "GitHub",
+          "url": "https://github.com/"
+        },
+        {
+          "name": "GitLab",
+          "url": "https://gitlab.com/"
+        },
+        {
+          "name": "Arduino",
+          "url": "https://www.arduino.cc/"
+        },
+        {
+          "name": "Espressif",
+          "url": "https://www.espressif.com/"
+        },
+        {
+          "name": "STMicroelectronics",
+          "url": "https://www.st.com/"
+        },
+        {
+          "name": "Raspberry Pi",
+          "url": "https://www.raspberrypi.com/"
+        }
+      ]
+    }
+  ]
+}

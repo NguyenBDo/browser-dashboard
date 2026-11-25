@@ -1,0 +1,34 @@
+{
+  "categories": [
+    {
+      "name": "Social Media",
+      "collapsed": false,
+      "links": [
+        {
+          "name": "Facebook",
+          "url": "https://www.facebook.com/"
+        },
+        {
+          "name": "X (Twitter)",
+          "url": "https://x.com/"
+        },
+        {
+          "name": "Reddit",
+          "url": "https://www.reddit.com/"
+        },
+        {
+          "name": "YouTube",
+          "url": "https://www.youtube.com/"
+        },
+        {
+          "name": "Instagram",
+          "url": "https://www.instagram.com/"
+        },
+        {
+          "name": "WhatsApp Web",
+          "url": "https://web.whatsapp.com/"
+        }
+      ]
+    }
+  ]
+}
