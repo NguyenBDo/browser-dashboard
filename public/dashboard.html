@@ -425,7 +425,7 @@
       font-size: 17px;
     }
 
-    #askMsg { margin: 0 0 14px; }
+    #confirmMessage { margin: 0 0 14px; }
 
     dialog h4 {
       margin: 20px 0 8px;
@@ -584,18 +584,18 @@
   </style>
  </head>
  <body>
-  <div class="warn" hidden="" id="warn">
+  <div class="warn" hidden="" id="storageWarning">
    This browser is blocking local storage, so changes can't be saved. Use Settings &rarr; Export to back up your links.
   </div>
   <header class="topbar">
-   <div class="search" id="search">
+   <div class="search" id="searchBar">
     <button class="chip" id="modeBtn" title="Switch between link filter and web search (Ctrl+Space)" type="button">
     </button>
-    <input aria-label="Search" autocomplete="off" id="q" spellcheck="false" type="text"/>
+    <input aria-label="Search" autocomplete="off" id="searchInput" spellcheck="false" type="text"/>
     <div class="engine-wrap">
      <button aria-expanded="false" aria-haspopup="listbox" class="chip" id="engineBtn" title="Choose search engine (Ctrl+/)" type="button">
      </button>
-     <ul aria-label="Search engines" class="dd" hidden="" id="dd" role="listbox">
+     <ul aria-label="Search engines" class="dd" hidden="" id="engineDropdown" role="listbox">
      </ul>
     </div>
     <button class="go" disabled="" id="goBtn" type="button">
@@ -603,13 +603,13 @@
     </button>
    </div>
    <div class="actions">
-    <button class="btn" id="addBtn" type="button">
+    <button class="btn" id="addLinkBtn" type="button">
      + Link
     </button>
     <button aria-pressed="false" class="btn" id="editBtn" type="button">
      Edit
     </button>
-    <button class="btn" id="setBtn" type="button">
+    <button class="btn" id="settingsBtn" type="button">
      Settings
     </button>
     <button aria-label="Toggle dark mode" class="btn" id="themeBtn" title="Toggle dark / light mode" type="button">
@@ -621,29 +621,29 @@
   <div class="toast" hidden="" id="toast" role="status">
   </div>
   <!-- Add / edit link -->
-  <dialog id="linkDlg">
+  <dialog id="linkDialog">
    <form id="linkForm" method="dialog">
-    <h3 id="linkTitle">
+    <h3 id="linkDialogTitle">
      Add link
     </h3>
     <label>
      Name
-     <input autocomplete="off" id="lName" maxlength="60" placeholder="Optional, defaults to the site name"/>
+     <input autocomplete="off" id="linkName" maxlength="60" placeholder="Optional, defaults to the site name"/>
     </label>
     <label>
      Web address
-     <input autocomplete="off" id="lUrl" placeholder="example.com" required=""/>
+     <input autocomplete="off" id="linkUrl" placeholder="example.com" required=""/>
     </label>
     <label>
      Category
-     <select id="lCatSel">
+     <select id="linkCategory">
      </select>
     </label>
-    <label hidden="" id="lNewWrap">
+    <label hidden="" id="newCategoryRow">
      New category name
-     <input autocomplete="off" id="lNewCat" maxlength="60"/>
+     <input autocomplete="off" id="newCategoryName" maxlength="60"/>
     </label>
-    <p class="err" hidden="" id="lErr">
+    <p class="err" hidden="" id="linkError">
     </p>
     <div class="row end">
      <button class="btn" data-close="" type="button">
@@ -656,14 +656,14 @@
    </form>
   </dialog>
   <!-- Add / rename category -->
-  <dialog id="catDlg">
-   <form id="catForm" method="dialog">
-    <h3 id="catTitle">
+  <dialog id="categoryDialog">
+   <form id="categoryForm" method="dialog">
+    <h3 id="categoryDialogTitle">
      Add category
     </h3>
     <label>
      Name
-     <input autocomplete="off" id="cName" maxlength="60" required=""/>
+     <input autocomplete="off" id="categoryName" maxlength="60" required=""/>
     </label>
     <div class="row end">
      <button class="btn" data-close="" type="button">
@@ -676,7 +676,7 @@
    </form>
   </dialog>
   <!-- Settings -->
-  <dialog class="wide" id="setDlg">
+  <dialog class="wide" id="settingsDialog">
    <h3>
     Settings
    </h3>
@@ -684,7 +684,7 @@
     General
    </h4>
    <label class="check">
-    <input id="sFocus" type="checkbox"/>
+    <input id="settingFocusOnLoad" type="checkbox"/>
     Focus the search bar when the page opens
    </label>
    <p class="hint">
@@ -695,7 +695,7 @@
    </h4>
    <label>
     When I click a link
-    <select id="sNewTab">
+    <select id="settingNewTab">
      <option value="1">
       Open in a new tab
      </option>
@@ -705,12 +705,12 @@
     </select>
    </label>
    <label class="check">
-    <input id="sIcons" type="checkbox"/>
+    <input id="settingIcons" type="checkbox"/>
     Show website icons
    </label>
    <label>
     Icon source
-    <select id="sIconSrc">
+    <select id="settingIconSource">
      <option value="google">
       Google favicon service
      </option>
@@ -725,22 +725,22 @@
    <h4>
     Search engines
    </h4>
-   <ul class="eng-list" id="engList">
+   <ul class="eng-list" id="engineList">
    </ul>
-   <form class="add-eng" id="engForm">
+   <form class="add-eng" id="engineForm">
     <label>
      Name
-     <input autocomplete="off" id="eName" maxlength="40" required=""/>
+     <input autocomplete="off" id="engineName" maxlength="40" required=""/>
     </label>
     <label>
      URL (use %s for the query)
-     <input autocomplete="off" id="eUrl" placeholder="https://example.com/search?q=%s" required=""/>
+     <input autocomplete="off" id="engineUrl" placeholder="https://example.com/search?q=%s" required=""/>
     </label>
     <button class="btn" type="submit">
      Add
     </button>
    </form>
-   <p class="err" hidden="" id="eErr">
+   <p class="err" hidden="" id="engineError">
    </p>
    <h4>
     Backup
@@ -749,10 +749,10 @@
     <button class="btn" id="exportBtn" type="button">
      Export JSON
     </button>
-    <button class="btn" id="importCleanBtn" title="Replace all current categories and links with the ones in a JSON file" type="button">
+    <button class="btn" id="cleanImportBtn" title="Replace all current categories and links with the ones in a JSON file" type="button">
      Clean import
     </button>
-    <button class="btn" id="importMergeBtn" title="Add the links in a JSON file to your existing categories" type="button">
+    <button class="btn" id="mergeImportBtn" title="Add the links in a JSON file to your existing categories" type="button">
      Merge import
     </button>
     <button class="btn danger" id="resetBtn" type="button">
@@ -760,7 +760,7 @@
     </button>
     <input accept="application/json,.json" hidden="" id="importFile" type="file"/>
    </div>
-   <p class="err" hidden="" id="dataErr">
+   <p class="err" hidden="" id="importError">
    </p>
    <p class="hint">
     <strong>
@@ -778,15 +778,15 @@
    <h4>
     Keyboard shortcuts
    </h4>
-   <table class="keys sc" id="scTable">
+   <table class="keys sc" id="shortcutTable">
    </table>
-   <p class="err" hidden="" id="scErr">
+   <p class="err" hidden="" id="shortcutError">
    </p>
    <p class="hint">
     Click Change, then press the new keys. Each shortcut can use up to 3 keys, for example Ctrl + Shift + K (modifier keys count as keys). Some combinations are reserved by your browser or operating system and can't be captured by a web page.
    </p>
    <div class="row">
-    <button class="btn" id="resetScBtn" type="button">
+    <button class="btn" id="resetShortcutsBtn" type="button">
      Reset shortcuts to default
     </button>
    </div>
@@ -844,21 +844,21 @@
      Close
     </button>
    </div>
-   <p class="hint version" id="verTxt">
+   <p class="hint version" id="versionText">
    </p>
   </dialog>
   <!-- In-page confirmation (browser confirm() boxes are blocked in some viewers, so they are not used) -->
-  <dialog id="askDlg">
-   <h3 id="askTitle">
+  <dialog id="confirmDialog">
+   <h3 id="confirmTitle">
     Are you sure?
    </h3>
-   <p id="askMsg">
+   <p id="confirmMessage">
    </p>
    <div class="row end">
-    <button class="btn" id="askNo" type="button">
+    <button class="btn" id="confirmNo" type="button">
      Cancel
     </button>
-    <button class="btn danger" id="askYes" type="button">
+    <button class="btn danger" id="confirmYes" type="button">
      OK
     </button>
    </div>
@@ -941,50 +941,50 @@
    (() => {
   'use strict';
 
-  const KEY = 'dash.v1';
+  const STORAGE_KEY = 'dash.v1';
   const VERSION = 'V-2026-11-25/001'; // V-yyyy-mm-dd/nnn: date of the build, then a counter for that day
   const queryElement = (selector) => document.querySelector(selector);
   const createId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
 
   /* ---------- helpers ---------- */
   function createElement(tag, props, ...kids) {
-    const el = document.createElement(tag);
-    for (const k in (props || {})) {
-      const v = props[k];
-      if (v == null || v === false) continue;
-      if (k === 'class') el.className = v;
-      else if (k === 'text') el.textContent = v;
-      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-      else el.setAttribute(k, v === true ? '' : v);
+    const element = document.createElement(tag);
+    for (const key in (props || {})) {
+      const value = props[key];
+      if (value == null || value === false) continue;
+      if (key === 'class') element.className = value;
+      else if (key === 'text') element.textContent = value;
+      else if (key.startsWith('on')) element.addEventListener(key.slice(2), value);
+      else element.setAttribute(key, value === true ? '' : value);
     }
-    for (const c of kids.flat())
-      if (c != null && c !== false) el.append(c);
-    return el;
+    for (const child of kids.flat())
+      if (child != null && child !== false) element.append(child);
+    return element;
   }
 
-  function normalizeUrl(v) {
-    v = String(v || '').trim();
-    if (!v) return null;
-    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = 'https://' + v;
+  function normalizeUrl(inputUrl) {
+    inputUrl = String(inputUrl || '').trim();
+    if (!inputUrl) return null;
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(inputUrl)) inputUrl = 'https://' + inputUrl;
     try {
-      const u = new URL(v);
-      if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
-      return u.href;
-    } catch (e) {
+      const url = new URL(inputUrl);
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+      return url.href;
+    } catch (error) {
       return null;
     }
   }
-  const getHostname = (u) => {
+  const getHostname = (url) => {
     try {
-      return new URL(u).hostname.replace(/^www\./, '');
-    } catch (e) {
-      return u;
+      return new URL(url).hostname.replace(/^www\./, '');
+    } catch (error) {
+      return url;
     }
   };
-  const nameToColor = (s) => {
-    let n = 0;
-    for (const ch of s) n = (n * 31 + ch.charCodeAt(0)) % 360;
-    return `hsl(${n} 45% 42%)`;
+  const nameToColor = (name) => {
+    let hash = 0;
+    for (const character of name) hash = (hash * 31 + character.charCodeAt(0)) % 360;
+    return `hsl(${hash} 45% 42%)`;
   };
 
   /* ---------- data ---------- */
@@ -1058,24 +1058,24 @@
       key: ' '
     },
   });
-  const keyLabel = (k) => KEY_LABEL[k] || (k.length === 1 ? k.toUpperCase() : k);
-  const comboParts = (b) => [...b.mods.map((m) => MOD_LABEL[m]), keyLabel(b.key)];
-  const fmtText = (b) => comboParts(b).join('+');
+  const keyLabel = (key) => KEY_LABEL[key] || (key.length === 1 ? key.toUpperCase() : key);
+  const comboParts = (binding) => [...binding.mods.map((modifier) => MOD_LABEL[modifier]), keyLabel(binding.key)];
+  const fmtText = (binding) => comboParts(binding).join('+');
 
-  function validShortcut(b) {
-    return !!b && Array.isArray(b.mods) && typeof b.key === 'string' && b.key.length > 0 &&
-      b.mods.every((m) => MOD_ORDER.includes(m)) && new Set(b.mods).size + 1 <= 3;
+  function validShortcut(binding) {
+    return !!binding && Array.isArray(binding.mods) && typeof binding.key === 'string' && binding.key.length > 0 &&
+      binding.mods.every((modifier) => MOD_ORDER.includes(modifier)) && new Set(binding.mods).size + 1 <= 3;
   }
 
-  function matchKey(e, b) {
-    if (!b) return false;
-    const has = (m) => b.mods.includes(m);
-    if (e.ctrlKey !== has('ctrl') || e.altKey !== has('alt') || e.metaKey !== has('meta')) return false;
-    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (!(k === b.key || (b.code && e.code === b.code))) return false;
-    if (e.shiftKey === has('shift')) return true;
+  function matchKey(event, binding) {
+    if (!binding) return false;
+    const hasModifier = (modifier) => binding.mods.includes(modifier);
+    if (event.ctrlKey !== hasModifier('ctrl') || event.altKey !== hasModifier('alt') || event.metaKey !== hasModifier('meta')) return false;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (!(key === binding.key || (binding.code && event.code === binding.code))) return false;
+    if (event.shiftKey === hasModifier('shift')) return true;
     // Shift may only be needed to type the symbol itself on this keyboard layout (e.g. "/" on some layouts)
-    return e.shiftKey && !has('shift') && k === b.key && k.length === 1 && !/[a-z0-9\s]/i.test(k);
+    return event.shiftKey && !hasModifier('shift') && key === binding.key && key.length === 1 && !/[a-z0-9\s]/i.test(key);
   }
 
   const defaultSettings = () => ({
@@ -1092,17 +1092,17 @@
   });
 
   // Clean up a list of categories (from a save, a backup or an imported file).
-  // fresh = true gives every category and link a new id, so imported data can never clash with existing ids.
-  function sanitizeCategories(list, fresh) {
-    return list.map((c) => ({
-      id: fresh ? createId() : String((c && c.id) || createId()),
-      name: String((c && c.name) || 'Untitled').slice(0, 60),
-      collapsed: !!(c && c.collapsed),
-      links: (c && Array.isArray(c.links) ? c.links : []).map((l) => {
-        const url = normalizeUrl(l && l.url);
+  // assignNewIds = true gives every category and link a new id, so imported data can never clash with existing ids.
+  function sanitizeCategories(categories, assignNewIds) {
+    return categories.map((category) => ({
+      id: assignNewIds ? createId() : String((category && category.id) || createId()),
+      name: String((category && category.name) || 'Untitled').slice(0, 60),
+      collapsed: !!(category && category.collapsed),
+      links: (category && Array.isArray(category.links) ? category.links : []).map((link) => {
+        const url = normalizeUrl(link && link.url);
         return url ? {
-          id: fresh ? createId() : String(l.id || createId()),
-          name: String(l.name || getHostname(url)).slice(0, 60),
+          id: assignNewIds ? createId() : String(link.id || createId()),
+          name: String(link.name || getHostname(url)).slice(0, 60),
           url
         } : null;
       }).filter(Boolean),
@@ -1113,11 +1113,11 @@
   // If that block is missing, empty or unreadable, the dashboard simply starts empty.
   function bundledTemplate() {
     try {
-      const el = document.getElementById('default-template');
-      if (!el) return [];
-      const data = JSON.parse(el.textContent);
-      return sanitizeCategories(Array.isArray(data) ? data : data.categories);
-    } catch (e) {
+      const templateElement = document.getElementById('default-template');
+      if (!templateElement) return [];
+      const templateData = JSON.parse(templateElement.textContent);
+      return sanitizeCategories(Array.isArray(templateData) ? templateData : templateData.categories);
+    } catch (error) {
       return [];
     }
   }
@@ -1130,67 +1130,67 @@
   }
 
   /* One-time upgrades for dashboards saved by an older version of this file. */
-  function migrate(s) {
-    const done = s.settings.migrated;
-    if (!done.includes('engines-extra')) {
-      const host = (u) => {
+  function migrate(savedState) {
+    const completedMigrations = savedState.settings.migrated;
+    if (!completedMigrations.includes('engines-extra')) {
+      const getHost = (url) => {
         try {
-          return new URL(u.replace('%s', 'x')).hostname.replace(/^www\./, '');
-        } catch (e) {
-          return u;
+          return new URL(url.replace('%s', 'x')).hostname.replace(/^www\./, '');
+        } catch (error) {
+          return url;
         }
       };
-      for (const e of DEFAULT_ENGINES().slice(3)) {
-        const taken = s.settings.engines.some((x) => x.id === e.id || host(x.url) === host(e.url));
-        if (!taken) s.settings.engines.push(e);
+      for (const engine of DEFAULT_ENGINES().slice(3)) {
+        const isTaken = savedState.settings.engines.some((existing) => existing.id === engine.id || getHost(existing.url) === getHost(engine.url));
+        if (!isTaken) savedState.settings.engines.push(engine);
       }
-      done.push('engines-extra');
+      completedMigrations.push('engines-extra');
     }
-    return s;
+    return savedState;
   }
 
-  function sanitize(s) {
-    const d = {
+  function sanitize(savedState) {
+    const defaults = {
       settings: defaultSettings()
     };
-    if (!s || !Array.isArray(s.categories)) throw new Error('This file is not a valid dashboard backup.');
-    const categories = sanitizeCategories(s.categories);
-    const st = Object.assign({}, d.settings, s.settings || {});
-    let engines = Array.isArray(st.engines) ? st.engines.filter((e) => e && e.name && typeof e.url === 'string' && /^https?:\/\/.+%s/i.test(e.url))
-      .map((e) => ({
-        id: String(e.id || createId()),
-        name: String(e.name).slice(0, 40),
-        url: e.url
+    if (!savedState || !Array.isArray(savedState.categories)) throw new Error('This file is not a valid dashboard backup.');
+    const categories = sanitizeCategories(savedState.categories);
+    const settings = Object.assign({}, defaults.settings, savedState.settings || {});
+    let engines = Array.isArray(settings.engines) ? settings.engines.filter((engine) => engine && engine.name && typeof engine.url === 'string' && /^https?:\/\/.+%s/i.test(engine.url))
+      .map((engine) => ({
+        id: String(engine.id || createId()),
+        name: String(engine.name).slice(0, 40),
+        url: engine.url
       })) : [];
     if (!engines.length) engines = DEFAULT_ENGINES();
-    st.engines = engines;
-    if (!engines.some((e) => e.id === st.engine)) st.engine = engines[0].id;
-    st.theme = st.theme === 'dark' || st.theme === 'light' ? st.theme : null;
-    st.newTab = !!st.newTab;
-    st.focusOnLoad = st.focusOnLoad !== false;
-    st.mode = st.mode === 'links' ? 'links' : 'web'; // last used search type; first run = web (Google)
-    st.icons = !!st.icons;
-    st.iconSource = st.iconSource === 'ddg' ? 'ddg' : 'google';
-    const dsc = DEFAULT_SHORTCUTS(),
-      sc = {};
-    for (const a in dsc) {
-      const b = st.shortcuts && st.shortcuts[a];
-      sc[a] = validShortcut(b) ?
+    settings.engines = engines;
+    if (!engines.some((engine) => engine.id === settings.engine)) settings.engine = engines[0].id;
+    settings.theme = settings.theme === 'dark' || settings.theme === 'light' ? settings.theme : null;
+    settings.newTab = !!settings.newTab;
+    settings.focusOnLoad = settings.focusOnLoad !== false;
+    settings.mode = settings.mode === 'links' ? 'links' : 'web'; // last used search type; first run = web (Google)
+    settings.icons = !!settings.icons;
+    settings.iconSource = settings.iconSource === 'ddg' ? 'ddg' : 'google';
+    const defaultShortcuts = DEFAULT_SHORTCUTS(),
+      shortcuts = {};
+    for (const action in defaultShortcuts) {
+      const binding = settings.shortcuts && settings.shortcuts[action];
+      shortcuts[action] = validShortcut(binding) ?
         Object.assign({
-          mods: MOD_ORDER.filter((m) => b.mods.includes(m)),
-          key: String(b.key)
-        }, b.code ? {
-          code: String(b.code)
+          mods: MOD_ORDER.filter((modifier) => binding.mods.includes(modifier)),
+          key: String(binding.key)
+        }, binding.code ? {
+          code: String(binding.code)
         } : {}) :
-        dsc[a];
+        defaultShortcuts[action];
     }
-    st.shortcuts = sc;
+    settings.shortcuts = shortcuts;
     // Read from the saved settings only: the defaults already count as migrated, saved older data does not.
-    const savedMig = s.settings && s.settings.migrated;
-    st.migrated = Array.isArray(savedMig) ? savedMig.filter((x) => typeof x === 'string') : [];
+    const savedMigrations = savedState.settings && savedState.settings.migrated;
+    settings.migrated = Array.isArray(savedMigrations) ? savedMigrations.filter((migration) => typeof migration === 'string') : [];
     return migrate({
       categories,
-      settings: st
+      settings
     });
   }
 
@@ -1198,22 +1198,22 @@
   try {
     localStorage.setItem('dash.test', '1');
     localStorage.removeItem('dash.test');
-  } catch (e) {
+  } catch (error) {
     storageOk = false;
   }
 
   function load() {
-    let raw = null;
+    let stored = null;
     try {
-      raw = localStorage.getItem(KEY);
-    } catch (e) {}
-    if (raw) {
+      stored = localStorage.getItem(STORAGE_KEY);
+    } catch (error) {}
+    if (stored) {
       try {
-        return sanitize(JSON.parse(raw));
-      } catch (e) {
+        return sanitize(JSON.parse(stored));
+      } catch (parseError) {
         try {
-          localStorage.setItem(KEY + '.bak', raw);
-        } catch (e2) {}
+          localStorage.setItem(STORAGE_KEY + '.bak', stored);
+        } catch (backupError) {}
       }
     }
     return defaultState();
@@ -1221,12 +1221,12 @@
 
   function save() {
     try {
-      localStorage.setItem(KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       storageOk = true;
-    } catch (e) {
+    } catch (error) {
       storageOk = false;
     }
-    queryElement('#warn').hidden = storageOk;
+    queryElement('#storageWarning').hidden = storageOk;
   }
 
   let state = load();
@@ -1235,26 +1235,26 @@
   let editing = false;
   let mode = state.settings.mode; // 'links' (filter local links) or 'web'
   let query = '';
-  let sel = 0;
-  let selReset = true;
-  let matches = []; // [{link, el}] currently visible while filtering
-  let ddOpen = false,
-    ddIdx = 0;
+  let selectedIndex = 0;
+  let resetSelection = true;
+  let matchedLinks = []; // [{link, el}] currently visible while filtering
+  let dropdownOpen = false,
+    dropdownIndex = 0;
 
-  const searchInput = queryElement('#q'),
+  const searchInput = queryElement('#searchInput'),
     modeBtn = queryElement('#modeBtn'),
     engineBtn = queryElement('#engineBtn'),
-    dd = queryElement('#dd'),
-    search = queryElement('#search'),
+    dropdown = queryElement('#engineDropdown'),
+    searchBar = queryElement('#searchBar'),
     goBtn = queryElement('#goBtn');
 
   const engines = () => state.settings.engines;
-  const currentEngine = () => engines().find((e) => e.id === state.settings.engine) || engines()[0];
+  const currentEngine = () => engines().find((engine) => engine.id === state.settings.engine) || engines()[0];
 
   /* ---------- opening ---------- */
-  function openUrl(url, invert) {
-    const newTab = state.settings.newTab !== !!invert;
-    if (newTab) window.open(url, '_blank', 'noopener,noreferrer');
+  function openUrl(url, invertNewTab) {
+    const openInNewTab = state.settings.newTab !== !!invertNewTab;
+    if (openInNewTab) window.open(url, '_blank', 'noopener,noreferrer');
     else window.location.href = url;
   }
 
@@ -1262,13 +1262,13 @@
   const sysDark = window.matchMedia('(prefers-color-scheme: dark)');
 
   function applyTheme() {
-    const t = state.settings.theme || (sysDark.matches ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-theme', t);
-    queryElement('#themeBtn').textContent = t === 'dark' ? '\u2600' : '\u263E';
+    const theme = state.settings.theme || (sysDark.matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', theme);
+    queryElement('#themeBtn').textContent = theme === 'dark' ? '\u2600' : '\u263E';
   }
   queryElement('#themeBtn').addEventListener('click', () => {
-    const cur = document.documentElement.getAttribute('data-theme');
-    state.settings.theme = cur === 'dark' ? 'light' : 'dark';
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    state.settings.theme = currentTheme === 'dark' ? 'light' : 'dark';
     save();
     applyTheme();
   });
@@ -1284,12 +1284,12 @@
     });
     if (!state.settings.icons) return letter;
     const host = getHostname(link.url);
-    const src = state.settings.iconSource === 'ddg' ?
+    const iconUrl = state.settings.iconSource === 'ddg' ?
       `https://icons.duckduckgo.com/ip3/${encodeURIComponent(host)}.ico` :
       `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
     const img = createElement('img', {
       class: 'icon',
-      src,
+      src: iconUrl,
       alt: '',
       width: 24,
       height: 24,
@@ -1303,70 +1303,70 @@
   /* ---------- drag a link to another category (edit mode) ---------- */
   let drag = null;
 
-  function wireDrop(section, catId) {
-    const clearBefore = () => document.querySelectorAll('.tile-wrap.before').forEach((x) => x.classList.remove('before'));
-    section.addEventListener('dragover', (e) => {
+  function wireDrop(section, categoryId) {
+    const clearBefore = () => document.querySelectorAll('.tile-wrap.before').forEach((tileWrap) => tileWrap.classList.remove('before'));
+    section.addEventListener('dragover', (event) => {
       if (!drag) return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-      const t = e.target.closest && e.target.closest('.tile-wrap');
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      const target = event.target.closest && event.target.closest('.tile-wrap');
       clearBefore();
-      if (t && t.dataset.link !== drag.linkId) t.classList.add('before');
+      if (target && target.dataset.link !== drag.linkId) target.classList.add('before');
       if (!section.classList.contains('drop')) {
-        document.querySelectorAll('.cat.drop').forEach((x) => x.classList.remove('drop'));
+        document.querySelectorAll('.cat.drop').forEach((cat) => cat.classList.remove('drop'));
         section.classList.add('drop');
       }
     });
-    section.addEventListener('dragleave', (e) => {
-      if (section.contains(e.relatedTarget)) return;
+    section.addEventListener('dragleave', (event) => {
+      if (section.contains(event.relatedTarget)) return;
       section.classList.remove('drop');
       clearBefore();
     });
-    section.addEventListener('drop', (e) => {
+    section.addEventListener('drop', (event) => {
       if (!drag) return;
-      e.preventDefault();
-      const t = e.target.closest && e.target.closest('.tile-wrap');
-      const id = drag.linkId;
+      event.preventDefault();
+      const target = event.target.closest && event.target.closest('.tile-wrap');
+      const linkId = drag.linkId;
       drag = null;
-      document.querySelectorAll('.dragging, .drop, .before').forEach((x) => x.classList.remove('dragging', 'drop', 'before'));
-      moveLink(id, t ? t.dataset.link : null, catId);
+      document.querySelectorAll('.dragging, .drop, .before').forEach((el) => el.classList.remove('dragging', 'drop', 'before'));
+      moveLink(linkId, target ? target.dataset.link : null, categoryId);
     });
   }
 
   // Drop on a tile = insert before it; drop anywhere else in a category = add to the end.
-  function moveLink(linkId, beforeId, toCatId) {
-    let from = null,
-      link = null,
-      i = -1;
-    for (const c of state.categories) {
-      const k = c.links.findIndex((l) => l.id === linkId);
-      if (k >= 0) {
-        from = c;
-        link = c.links[k];
-        i = k;
+  function moveLink(linkId, beforeId, destinationCategoryId) {
+    let sourceCategory = null,
+      movedLink = null,
+      sourceIndex = -1;
+    for (const category of state.categories) {
+      const linkIndex = category.links.findIndex((candidateLink) => candidateLink.id === linkId);
+      if (linkIndex >= 0) {
+        sourceCategory = category;
+        movedLink = category.links[linkIndex];
+        sourceIndex = linkIndex;
       }
     }
-    const to = state.categories.find((c) => c.id === toCatId);
-    if (!link || !to || linkId === beforeId) return;
-    from.links.splice(i, 1);
-    let j = beforeId ? to.links.findIndex((l) => l.id === beforeId) : -1;
-    if (j < 0) j = to.links.length;
-    to.links.splice(j, 0, link);
-    if (from === to && j === i) return;
+    const destinationCategory = state.categories.find((category) => category.id === destinationCategoryId);
+    if (!movedLink || !destinationCategory || linkId === beforeId) return;
+    sourceCategory.links.splice(sourceIndex, 1);
+    let insertIndex = beforeId ? destinationCategory.links.findIndex((candidateLink) => candidateLink.id === beforeId) : -1;
+    if (insertIndex < 0) insertIndex = destinationCategory.links.length;
+    destinationCategory.links.splice(insertIndex, 0, movedLink);
+    if (sourceCategory === destinationCategory && insertIndex === sourceIndex) return;
     save();
     render();
-    if (from !== to) {
-      toast(`Moved "${link.name}" to "${to.name}"`, () => {
-        to.links.splice(to.links.indexOf(link), 1);
-        from.links.splice(Math.min(i, from.links.length), 0, link);
+    if (sourceCategory !== destinationCategory) {
+      toast(`Moved "${movedLink.name}" to "${destinationCategory.name}"`, () => {
+        destinationCategory.links.splice(destinationCategory.links.indexOf(movedLink), 1);
+        sourceCategory.links.splice(Math.min(sourceIndex, sourceCategory.links.length), 0, movedLink);
         save();
         render();
       });
     }
   }
 
-  function tile(cat, link) {
-    const a = createElement('a', {
+  function tile(category, link) {
+    const anchor = createElement('a', {
       class: 'tile',
       href: link.url,
       title: link.url,
@@ -1376,29 +1376,29 @@
       class: 'name',
       text: link.name
     }));
-    a.addEventListener('click', (e) => {
+    anchor.addEventListener('click', (event) => {
       if (editing) {
-        e.preventDefault();
-        openLinkDlg(link.id);
+        event.preventDefault();
+        openLinkDialog(link.id);
       }
     });
     const wrap = createElement('div', {
       class: 'tile-wrap',
       'data-link': link.id
-    }, a);
+    }, anchor);
     if (editing) {
-      a.draggable = true;
-      a.addEventListener('dragstart', (e) => {
+      anchor.draggable = true;
+      anchor.addEventListener('dragstart', (event) => {
         drag = {
           linkId: link.id
         };
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/plain', link.name);
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', link.name);
         setTimeout(() => wrap.classList.add('dragging'), 0);
       });
-      a.addEventListener('dragend', () => {
+      anchor.addEventListener('dragend', () => {
         drag = null;
-        document.querySelectorAll('.dragging, .drop, .before').forEach((x) => x.classList.remove('dragging', 'drop', 'before'));
+        document.querySelectorAll('.dragging, .drop, .before').forEach((element) => element.classList.remove('dragging', 'drop', 'before'));
       });
     }
     if (editing) wrap.append(createElement('button', {
@@ -1407,11 +1407,11 @@
       title: 'Remove',
       'aria-label': 'Remove ' + link.name,
       text: '\u00d7',
-      onclick: () => removeLink(cat.id, link.id)
+      onclick: () => removeLink(category.id, link.id)
     }));
     return {
       wrap,
-      a
+      anchor
     };
   }
 
@@ -1419,32 +1419,32 @@
     const main = queryElement('#main');
     main.replaceChildren();
     document.body.classList.toggle('editing', editing);
-    matches = [];
+    matchedLinks = [];
     const terms = mode === 'links' ? query.trim().toLowerCase().split(/\s+/).filter(Boolean) : [];
     const filtering = terms.length > 0;
 
-    for (const cat of state.categories) {
+    for (const category of state.categories) {
       const links = filtering ?
-        cat.links.filter((l) => {
-          const hay = (l.name + ' ' + getHostname(l.url) + ' ' + cat.name).toLowerCase();
-          return terms.every((t) => hay.includes(t));
+        category.links.filter((link) => {
+          const haystack = (link.name + ' ' + getHostname(link.url) + ' ' + category.name).toLowerCase();
+          return terms.every((term) => haystack.includes(term));
         }) :
-        cat.links;
+        category.links;
       if (filtering && !links.length) continue;
 
       // A collapsed category is still shown expanded while filtering, so matches are never hidden.
-      const collapsed = !!cat.collapsed && !filtering;
+      const collapsed = !!category.collapsed && !filtering;
       const head = createElement('div', {
         class: 'cat-head'
       }, createElement('h2', {},
         createElement('button', {
             class: 'cat-toggle',
             type: 'button',
-            'data-cat': cat.id,
+            'data-cat': category.id,
             'aria-expanded': String(!collapsed),
             disabled: filtering ? true : null,
             title: collapsed ? 'Expand category' : 'Collapse category',
-            onclick: () => toggleCat(cat.id)
+            onclick: () => toggleCategory(category.id)
           },
           createElement('span', {
             class: 'chev',
@@ -1452,11 +1452,11 @@
             text: collapsed ? '▶' : '▼'
           }),
           createElement('span', {
-            text: cat.name
+            text: category.name
           }),
           collapsed && createElement('span', {
             class: 'count',
-            text: `(${cat.links.length})`
+            text: `(${category.links.length})`
           }))));
       if (editing) {
         head.append(createElement('div', {
@@ -1467,44 +1467,44 @@
             type: 'button',
             title: 'Move up',
             text: '\u2191',
-            onclick: () => moveCat(cat.id, -1)
+            onclick: () => moveCategory(category.id, -1)
           }),
           createElement('button', {
             class: 'btn small',
             type: 'button',
             title: 'Move down',
             text: '\u2193',
-            onclick: () => moveCat(cat.id, 1)
+            onclick: () => moveCategory(category.id, 1)
           }),
           createElement('button', {
             class: 'btn small',
             type: 'button',
             text: 'Rename',
-            onclick: () => openCatDlg(cat.id)
+            onclick: () => openCategoryDialog(category.id)
           }),
           createElement('button', {
             class: 'btn small danger',
             type: 'button',
             text: 'Delete',
-            onclick: () => removeCat(cat.id)
+            onclick: () => removeCategory(category.id)
           })));
       }
       const grid = createElement('div', {
         class: 'grid'
       });
       for (const link of links) {
-        const t = tile(cat, link);
-        grid.append(t.wrap);
-        if (filtering) matches.push({
+        const tileParts = tile(category, link);
+        grid.append(tileParts.wrap);
+        if (filtering) matchedLinks.push({
           link,
-          el: t.a
+          el: tileParts.anchor
         });
       }
       if (editing && !filtering) grid.append(createElement('button', {
         class: 'add-tile',
         type: 'button',
         text: '+ Add link',
-        onclick: () => openLinkDlg(null, cat.id)
+        onclick: () => openLinkDialog(null, category.id)
       }));
       if (!links.length && !editing) grid.append(createElement('div', {
         class: 'empty',
@@ -1513,7 +1513,7 @@
       const section = createElement('section', {
         class: 'cat'
       }, head, collapsed ? null : grid);
-      if (editing) wireDrop(section, cat.id);
+      if (editing) wireDrop(section, category.id);
       main.append(section);
     }
 
@@ -1522,7 +1522,7 @@
         class: 'empty',
         text: 'No categories yet. Use "+ Link" to add your first link, or Edit to add a category.'
       }));
-    } else if (filtering && !matches.length) {
+    } else if (filtering && !matchedLinks.length) {
       main.append(createElement('div', {
         class: 'empty',
         text: `No links match "${query.trim()}". Press ${fmtText(state.settings.shortcuts.mode)} to search the web instead.`
@@ -1538,58 +1538,58 @@
       class: 'btn',
       type: 'button',
       text: '+ Add category',
-      onclick: () => openCatDlg(null)
+      onclick: () => openCategoryDialog(null)
     })));
 
-    if (selReset) {
-      const t = terms.join(' ');
-      const i = matches.findIndex((m) => m.link.name.toLowerCase().startsWith(t));
-      sel = i < 0 ? 0 : i;
-      selReset = false;
+    if (resetSelection) {
+      const joinedTerms = terms.join(' ');
+      const matchIndex = matchedLinks.findIndex((match) => match.link.name.toLowerCase().startsWith(joinedTerms));
+      selectedIndex = matchIndex < 0 ? 0 : matchIndex;
+      resetSelection = false;
     }
-    if (sel >= matches.length) sel = 0;
-    paintSel();
+    if (selectedIndex >= matchedLinks.length) selectedIndex = 0;
+    paintSelection();
     updateGo();
   }
 
-  function paintSel() {
-    matches.forEach((m, i) => m.el.classList.toggle('sel', i === sel));
+  function paintSelection() {
+    matchedLinks.forEach((match, index) => match.el.classList.toggle('sel', index === selectedIndex));
   }
 
-  function moveSel(d) {
-    if (!matches.length) return;
-    sel = (sel + d + matches.length) % matches.length;
-    paintSel();
-    matches[sel].el.scrollIntoView({
+  function moveSelection(delta) {
+    if (!matchedLinks.length) return;
+    selectedIndex = (selectedIndex + delta + matchedLinks.length) % matchedLinks.length;
+    paintSelection();
+    matchedLinks[selectedIndex].el.scrollIntoView({
       block: 'nearest'
     });
   }
 
   /* ---------- search bar ---------- */
   function updateSearchUI() {
-    const eng = currentEngine();
-    const sc = state.settings.shortcuts;
+    const engine = currentEngine();
+    const shortcuts = state.settings.shortcuts;
     modeBtn.textContent = mode === 'links' ? 'Links' : 'Web';
-    modeBtn.title = `Switch between link filter and web search (${fmtText(sc.mode)})`;
-    const curItem = mode === 'links' ? {
+    modeBtn.title = `Switch between link filter and web search (${fmtText(shortcuts.mode)})`;
+    const currentItem = mode === 'links' ? {
       id: '__local',
       name: 'Local links'
-    } : eng;
+    } : engine;
     engineBtn.replaceChildren(createElement('span', {
       class: 'dd-name'
-    }, engineIcon(curItem), createElement('span', {
-      text: curItem.name + ' \u25BE'
+    }, engineIcon(currentItem), createElement('span', {
+      text: currentItem.name + ' \u25BE'
     })));
-    engineBtn.title = `Choose search engine (${fmtText(sc.engines)})`;
-    searchInput.placeholder = mode === 'links' ? `Filter your links\u2026   ( ${fmtText(sc.focus)} to focus )` : `Search the web with ${eng.name}\u2026`;
-    search.classList.toggle('web', mode === 'web');
+    engineBtn.title = `Choose search engine (${fmtText(shortcuts.engines)})`;
+    searchInput.placeholder = mode === 'links' ? `Filter your links\u2026   ( ${fmtText(shortcuts.focus)} to focus )` : `Search the web with ${engine.name}\u2026`;
+    searchBar.classList.toggle('web', mode === 'web');
     updateGo();
   }
 
   // The button label follows the mode: "Search" for the web, "Go" to open the highlighted link.
   function updateGo() {
     goBtn.textContent = mode === 'web' ? 'Search' : 'Go';
-    goBtn.disabled = !query.trim() || (mode === 'links' && !matches.length);
+    goBtn.disabled = !query.trim() || (mode === 'links' && !matchedLinks.length);
     goBtn.title = (mode === 'web' ? `Search with ${currentEngine().name}` : 'Open the highlighted link') + ' (Enter). Shift+click: opposite tab behaviour';
   }
 
@@ -1598,11 +1598,11 @@
     searchInput.select();
   }
 
-  function setMode(m) {
-    mode = m;
-    state.settings.mode = m;
+  function setMode(nextMode) {
+    mode = nextMode;
+    state.settings.mode = nextMode;
     save();
-    selReset = true;
+    resetSelection = true;
     updateSearchUI();
     render();
   }
@@ -1612,39 +1612,39 @@
     focusSearch();
   }
 
-  function submitSearch(invert) {
+  function submitSearch(invertNewTab) {
     if (mode === 'links') {
-      if (query.trim() && matches[sel]) openUrl(matches[sel].link.url, invert);
+      if (query.trim() && matchedLinks[selectedIndex]) openUrl(matchedLinks[selectedIndex].link.url, invertNewTab);
     } else if (query.trim()) {
       const url = currentEngine().url.replace('%s', () => encodeURIComponent(query.trim()));
-      openUrl(url, invert);
+      openUrl(url, invertNewTab);
     }
   }
 
   searchInput.addEventListener('input', () => {
     query = searchInput.value;
-    selReset = true;
+    resetSelection = true;
     if (mode === 'links') render();
     else updateGo();
   });
-  goBtn.addEventListener('click', (e) => {
-    submitSearch(e.shiftKey);
+  goBtn.addEventListener('click', (event) => {
+    submitSearch(event.shiftKey);
   });
-  searchInput.addEventListener('keydown', (e) => {
-    if (e.isComposing) return;
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      submitSearch(e.shiftKey);
-    } else if (e.key === 'Escape') {
+  searchInput.addEventListener('keydown', (event) => {
+    if (event.isComposing) return;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      submitSearch(event.shiftKey);
+    } else if (event.key === 'Escape') {
       if (searchInput.value) {
         searchInput.value = '';
         query = '';
-        selReset = true;
+        resetSelection = true;
         render();
       } else searchInput.blur();
-    } else if (mode === 'links' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-      e.preventDefault();
-      moveSel(e.key === 'ArrowDown' ? 1 : -1);
+    } else if (mode === 'links' && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      event.preventDefault();
+      moveSelection(event.key === 'ArrowDown' ? 1 : -1);
     }
   });
   modeBtn.addEventListener('click', toggleMode);
@@ -1670,50 +1670,50 @@
   }
 
   function renderDropdown() {
-    const cur = activeId();
-    dd.replaceChildren(...ddItems().map((e, i) => createElement('li', {
+    const currentId = activeId();
+    dropdown.replaceChildren(...ddItems().map((item, index) => createElement('li', {
       role: 'option',
-      'aria-selected': String(e.id === cur),
-      class: (i === ddIdx ? 'hi ' : '') + (i === 0 ? 'sep' : ''),
+      'aria-selected': String(item.id === currentId),
+      class: (index === dropdownIndex ? 'hi ' : '') + (index === 0 ? 'sep' : ''),
       onmouseenter: () => {
-        ddIdx = i;
+        dropdownIndex = index;
         paintDropdown();
       },
-      onclick: () => chooseEngine(i),
+      onclick: () => chooseEngine(index),
     }, createElement('span', {
       class: 'dd-name'
-    }, engineIcon(e), createElement('span', {
-      text: e.name
+    }, engineIcon(item), createElement('span', {
+      text: item.name
     })), createElement('span', {
       class: 'tick',
-      text: e.id === cur ? '\u2713' : ''
+      text: item.id === currentId ? '\u2713' : ''
     }))));
   }
 
   function paintDropdown() {
-    [...dd.children].forEach((li, i) => li.classList.toggle('hi', i === ddIdx));
+    [...dropdown.children].forEach((item, index) => item.classList.toggle('hi', index === dropdownIndex));
   }
 
   function openDropdown() {
-    ddOpen = true;
-    ddIdx = Math.max(0, ddItems().findIndex((e) => e.id === activeId()));
+    dropdownOpen = true;
+    dropdownIndex = Math.max(0, ddItems().findIndex((item) => item.id === activeId()));
     renderDropdown();
-    dd.hidden = false;
+    dropdown.hidden = false;
     engineBtn.setAttribute('aria-expanded', 'true');
   }
 
   function closeDropdown() {
-    ddOpen = false;
-    dd.hidden = true;
+    dropdownOpen = false;
+    dropdown.hidden = true;
     engineBtn.setAttribute('aria-expanded', 'false');
   }
 
   function toggleDropdown() {
-    ddOpen ? closeDropdown() : openDropdown();
+    dropdownOpen ? closeDropdown() : openDropdown();
   }
 
-  function chooseEngine(i) {
-    const item = ddItems()[i];
+  function chooseEngine(index) {
+    const item = ddItems()[index];
     if (item.id === '__local') {
       closeDropdown();
       setMode('links');
@@ -1729,55 +1729,55 @@
   engineBtn.addEventListener('click', () => {
     toggleDropdown();
   });
-  document.addEventListener('click', (e) => {
-    if (ddOpen && !e.target.closest('.engine-wrap')) closeDropdown();
+  document.addEventListener('click', (event) => {
+    if (dropdownOpen && !event.target.closest('.engine-wrap')) closeDropdown();
   });
 
   /* ---------- global shortcuts ---------- */
-  const isTyping = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+  const isTyping = (element) => element && (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' || element.tagName === 'SELECT' || element.isContentEditable);
 
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener('keydown', (event) => {
     if (document.querySelector('dialog[open]')) return;
-    const sc = state.settings.shortcuts;
+    const shortcuts = state.settings.shortcuts;
 
     // Switch between link filter and web search (last used engine)
-    if (matchKey(e, sc.mode)) {
-      e.preventDefault();
-      e.stopPropagation();
+    if (matchKey(event, shortcuts.mode)) {
+      event.preventDefault();
+      event.stopPropagation();
       closeDropdown();
       toggleMode();
       return;
     }
 
     // Open the search engine list
-    if (matchKey(e, sc.engines)) {
-      e.preventDefault();
-      e.stopPropagation();
+    if (matchKey(event, shortcuts.engines)) {
+      event.preventDefault();
+      event.stopPropagation();
       focusSearch();
       toggleDropdown();
       return;
     }
 
-    if (ddOpen) {
-      if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'Tab'].includes(e.key)) {
-        e.preventDefault();
-        e.stopPropagation();
-        const n = ddItems().length;
-        if (e.key === 'ArrowDown') {
-          ddIdx = (ddIdx + 1) % n;
+    if (dropdownOpen) {
+      if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'Tab'].includes(event.key)) {
+        event.preventDefault();
+        event.stopPropagation();
+        const itemCount = ddItems().length;
+        if (event.key === 'ArrowDown') {
+          dropdownIndex = (dropdownIndex + 1) % itemCount;
           paintDropdown();
-        } else if (e.key === 'ArrowUp') {
-          ddIdx = (ddIdx - 1 + n) % n;
+        } else if (event.key === 'ArrowUp') {
+          dropdownIndex = (dropdownIndex - 1 + itemCount) % itemCount;
           paintDropdown();
-        } else if (e.key === 'Enter') chooseEngine(ddIdx);
+        } else if (event.key === 'Enter') chooseEngine(dropdownIndex);
         else closeDropdown();
       }
       return;
     }
 
     // Focus the search bar (a plain-key shortcut is ignored while typing in a field)
-    if (matchKey(e, sc.focus) && (!isTyping(e.target) || sc.focus.mods.some((m) => m !== 'shift'))) {
-      e.preventDefault();
+    if (matchKey(event, shortcuts.focus) && (!isTyping(event.target) || shortcuts.focus.mods.some((modifier) => modifier !== 'shift'))) {
+      event.preventDefault();
       focusSearch();
     }
   }, true);
@@ -1790,10 +1790,10 @@
     queryElement('#toast').hidden = true;
   }
 
-  function toast(msg, undo) {
-    const t = queryElement('#toast');
-    t.replaceChildren(...[createElement('span', {
-      text: msg
+  function toast(message, undo) {
+    const toastElement = queryElement('#toast');
+    toastElement.replaceChildren(...[createElement('span', {
+      text: message
     }), undo && createElement('button', {
       type: 'button',
       text: 'Undo',
@@ -1802,185 +1802,185 @@
         hideToast();
       }
     })].filter(Boolean));
-    t.hidden = false;
+    toastElement.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, 7000);
   }
 
   /* ---------- link / category actions ---------- */
-  function removeLink(catId, linkId) {
-    const cat = state.categories.find((c) => c.id === catId);
-    const i = cat.links.findIndex((l) => l.id === linkId);
-    const [link] = cat.links.splice(i, 1);
+  function removeLink(categoryId, linkId) {
+    const category = state.categories.find((candidateCategory) => candidateCategory.id === categoryId);
+    const linkIndex = category.links.findIndex((candidateLink) => candidateLink.id === linkId);
+    const [removedLink] = category.links.splice(linkIndex, 1);
     save();
     render();
-    toast(`Removed "${link.name}"`, () => {
-      cat.links.splice(Math.min(i, cat.links.length), 0, link);
+    toast(`Removed "${removedLink.name}"`, () => {
+      category.links.splice(Math.min(linkIndex, category.links.length), 0, removedLink);
       save();
       render();
     });
   }
 
-  function removeCat(catId) {
-    const i = state.categories.findIndex((c) => c.id === catId);
-    const [cat] = state.categories.splice(i, 1);
+  function removeCategory(categoryId) {
+    const categoryIndex = state.categories.findIndex((candidateCategory) => candidateCategory.id === categoryId);
+    const [removedCategory] = state.categories.splice(categoryIndex, 1);
     save();
     render();
-    toast(`Deleted category "${cat.name}"`, () => {
-      state.categories.splice(Math.min(i, state.categories.length), 0, cat);
+    toast(`Deleted category "${removedCategory.name}"`, () => {
+      state.categories.splice(Math.min(categoryIndex, state.categories.length), 0, removedCategory);
       save();
       render();
     });
   }
 
-  function toggleCat(catId) {
-    const cat = state.categories.find((c) => c.id === catId);
-    cat.collapsed = !cat.collapsed;
+  function toggleCategory(categoryId) {
+    const category = state.categories.find((candidateCategory) => candidateCategory.id === categoryId);
+    category.collapsed = !category.collapsed;
     save();
     render();
-    const btn = document.querySelector(`[data-cat="${catId}"]`);
-    if (btn) btn.focus();
+    const toggleButton = document.querySelector(`[data-cat="${categoryId}"]`);
+    if (toggleButton) toggleButton.focus();
   }
 
-  function moveCat(catId, d) {
-    const i = state.categories.findIndex((c) => c.id === catId),
-      j = i + d;
-    if (j < 0 || j >= state.categories.length) return;
-    [state.categories[i], state.categories[j]] = [state.categories[j], state.categories[i]];
+  function moveCategory(categoryId, direction) {
+    const categoryIndex = state.categories.findIndex((candidateCategory) => candidateCategory.id === categoryId),
+      targetIndex = categoryIndex + direction;
+    if (targetIndex < 0 || targetIndex >= state.categories.length) return;
+    [state.categories[categoryIndex], state.categories[targetIndex]] = [state.categories[targetIndex], state.categories[categoryIndex]];
     save();
     render();
   }
-  const findCatByName = (name) => state.categories.find((c) => c.name.toLowerCase() === name.toLowerCase());
+  const findCategoryByName = (categoryName) => state.categories.find((category) => category.name.toLowerCase() === categoryName.toLowerCase());
 
   /* ---------- link dialog ---------- */
-  const linkDlg = queryElement('#linkDlg'),
-    lName = queryElement('#lName'),
-    lUrl = queryElement('#lUrl'),
-    lCatSel = queryElement('#lCatSel'),
-    lNewCat = queryElement('#lNewCat'),
-    lNewWrap = queryElement('#lNewWrap'),
-    lErr = queryElement('#lErr');
-  let editId = null;
+  const linkDialog = queryElement('#linkDialog'),
+    linkNameInput = queryElement('#linkName'),
+    linkUrlInput = queryElement('#linkUrl'),
+    linkCategorySelect = queryElement('#linkCategory'),
+    newCategoryInput = queryElement('#newCategoryName'),
+    newCategoryWrapper = queryElement('#newCategoryRow'),
+    linkError = queryElement('#linkError');
+  let editingLinkId = null;
 
-  function syncNewCat() {
-    const isNew = lCatSel.value === '__new';
-    lNewWrap.hidden = !isNew;
-    lNewCat.required = isNew;
+  function syncNewCategory() {
+    const isNewCategory = linkCategorySelect.value === '__new';
+    newCategoryWrapper.hidden = !isNewCategory;
+    newCategoryInput.required = isNewCategory;
   }
-  lCatSel.addEventListener('change', () => {
-    syncNewCat();
-    if (!lNewWrap.hidden) lNewCat.focus();
+  linkCategorySelect.addEventListener('change', () => {
+    syncNewCategory();
+    if (!newCategoryWrapper.hidden) newCategoryInput.focus();
   });
 
-  function openLinkDlg(linkId, catId) {
-    editId = linkId || null;
+  function openLinkDialog(linkId, categoryId) {
+    editingLinkId = linkId || null;
     let link = null,
-      cat = null;
+      category = null;
     if (linkId)
-      for (const c of state.categories) {
-        const l = c.links.find((x) => x.id === linkId);
-        if (l) {
-          link = l;
-          cat = c;
+      for (const candidateCategory of state.categories) {
+        const candidateLink = candidateCategory.links.find((item) => item.id === linkId);
+        if (candidateLink) {
+          link = candidateLink;
+          category = candidateCategory;
         }
       }
-    else if (catId) cat = state.categories.find((c) => c.id === catId);
-    queryElement('#linkTitle').textContent = link ? 'Edit link' : 'Add link';
-    lName.value = link ? link.name : '';
-    lUrl.value = link ? link.url : '';
-    lCatSel.replaceChildren(...state.categories.map((c) => createElement('option', {
-      value: c.id,
-      text: c.name
+    else if (categoryId) category = state.categories.find((candidateCategory) => candidateCategory.id === categoryId);
+    queryElement('#linkDialogTitle').textContent = link ? 'Edit link' : 'Add link';
+    linkNameInput.value = link ? link.name : '';
+    linkUrlInput.value = link ? link.url : '';
+    linkCategorySelect.replaceChildren(...state.categories.map((candidateCategory) => createElement('option', {
+      value: candidateCategory.id,
+      text: candidateCategory.name
     })), createElement('option', {
       value: '__new',
       text: '+ New category\u2026'
     }));
-    lCatSel.value = cat ? cat.id : (state.categories[0] ? state.categories[0].id : '__new');
-    lNewCat.value = '';
-    syncNewCat();
-    lErr.hidden = true;
-    linkDlg.showModal();
-    lUrl.focus();
+    linkCategorySelect.value = category ? category.id : (state.categories[0] ? state.categories[0].id : '__new');
+    newCategoryInput.value = '';
+    syncNewCategory();
+    linkError.hidden = true;
+    linkDialog.showModal();
+    linkUrlInput.focus();
   }
-  queryElement('#addBtn').addEventListener('click', () => openLinkDlg(null));
+  queryElement('#addLinkBtn').addEventListener('click', () => openLinkDialog(null));
 
-  queryElement('#linkForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const fail = (m) => {
-      lErr.textContent = m;
-      lErr.hidden = false;
+  queryElement('#linkForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const showError = (message) => {
+      linkError.textContent = message;
+      linkError.hidden = false;
     };
-    const url = normalizeUrl(lUrl.value);
-    if (!url) return fail('Enter a valid web address (http or https).');
-    let cat;
-    if (lCatSel.value === '__new') {
-      const nm = lNewCat.value.trim();
-      if (!nm) return fail('Enter a category name.');
-      cat = findCatByName(nm);
-      if (!cat) {
-        cat = {
+    const url = normalizeUrl(linkUrlInput.value);
+    if (!url) return showError('Enter a valid web address (http or https).');
+    let category;
+    if (linkCategorySelect.value === '__new') {
+      const newCategoryName = newCategoryInput.value.trim();
+      if (!newCategoryName) return showError('Enter a category name.');
+      category = findCategoryByName(newCategoryName);
+      if (!category) {
+        category = {
           id: createId(),
-          name: nm,
+          name: newCategoryName,
           links: []
         };
-        state.categories.push(cat);
+        state.categories.push(category);
       }
-    } else cat = state.categories.find((c) => c.id === lCatSel.value);
-    const name = lName.value.trim() || getHostname(url);
+    } else category = state.categories.find((candidateCategory) => candidateCategory.id === linkCategorySelect.value);
+    const name = linkNameInput.value.trim() || getHostname(url);
 
-    if (editId) {
-      let oldCat, link;
-      for (const c of state.categories) {
-        const l = c.links.find((x) => x.id === editId);
-        if (l) {
-          oldCat = c;
-          link = l;
+    if (editingLinkId) {
+      let previousCategory, link;
+      for (const candidateCategory of state.categories) {
+        const candidateLink = candidateCategory.links.find((item) => item.id === editingLinkId);
+        if (candidateLink) {
+          previousCategory = candidateCategory;
+          link = candidateLink;
         }
       }
       link.name = name;
       link.url = url;
-      if (oldCat !== cat) {
-        oldCat.links = oldCat.links.filter((x) => x !== link);
-        cat.links.push(link);
+      if (previousCategory !== category) {
+        previousCategory.links = previousCategory.links.filter((item) => item !== link);
+        category.links.push(link);
       }
-    } else cat.links.push({
+    } else category.links.push({
       id: createId(),
       name,
       url
     });
-    cat.collapsed = false; // show the category the link was just added to
+    category.collapsed = false; // show the category the link was just added to
     save();
     render();
-    linkDlg.close();
+    linkDialog.close();
   });
 
   /* ---------- category dialog ---------- */
-  const catDlg = queryElement('#catDlg'),
-    cName = queryElement('#cName');
-  let editCatId = null;
+  const categoryDialog = queryElement('#categoryDialog'),
+    categoryNameInput = queryElement('#categoryName');
+  let editingCategoryId = null;
 
-  function openCatDlg(catId) {
-    editCatId = catId;
-    const cat = catId && state.categories.find((c) => c.id === catId);
-    queryElement('#catTitle').textContent = cat ? 'Rename category' : 'Add category';
-    cName.value = cat ? cat.name : '';
-    catDlg.showModal();
-    cName.focus();
-    cName.select();
+  function openCategoryDialog(categoryId) {
+    editingCategoryId = categoryId;
+    const category = categoryId && state.categories.find((candidateCategory) => candidateCategory.id === categoryId);
+    queryElement('#categoryDialogTitle').textContent = category ? 'Rename category' : 'Add category';
+    categoryNameInput.value = category ? category.name : '';
+    categoryDialog.showModal();
+    categoryNameInput.focus();
+    categoryNameInput.select();
   }
-  queryElement('#catForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const nm = cName.value.trim();
-    if (!nm) return;
-    if (editCatId) state.categories.find((c) => c.id === editCatId).name = nm;
-    else if (!findCatByName(nm)) state.categories.push({
+  queryElement('#categoryForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = categoryNameInput.value.trim();
+    if (!name) return;
+    if (editingCategoryId) state.categories.find((candidateCategory) => candidateCategory.id === editingCategoryId).name = name;
+    else if (!findCategoryByName(name)) state.categories.push({
       id: createId(),
-      name: nm,
+      name,
       links: []
     });
     save();
     render();
-    catDlg.close();
+    categoryDialog.close();
   });
 
   /* ---------- edit mode ---------- */
@@ -1992,26 +1992,26 @@
   });
 
   /* ---------- settings ---------- */
-  const setDlg = queryElement('#setDlg');
+  const settingsDialog = queryElement('#settingsDialog');
 
   function syncSettingsUI() {
-    queryElement('#sNewTab').value = state.settings.newTab ? '1' : '0';
-    queryElement('#sIcons').checked = state.settings.icons;
-    queryElement('#sIconSrc').value = state.settings.iconSource;
-    queryElement('#sIconSrc').disabled = !state.settings.icons;
-    queryElement('#sFocus').checked = state.settings.focusOnLoad;
-    renderEngList();
+    queryElement('#settingNewTab').value = state.settings.newTab ? '1' : '0';
+    queryElement('#settingIcons').checked = state.settings.icons;
+    queryElement('#settingIconSource').value = state.settings.iconSource;
+    queryElement('#settingIconSource').disabled = !state.settings.icons;
+    queryElement('#settingFocusOnLoad').checked = state.settings.focusOnLoad;
+    renderEngineList();
     renderShortcuts();
   }
 
-  function renderEngList() {
-    const list = queryElement('#engList');
-    list.replaceChildren(...engines().map((e) => createElement('li', {},
+  function renderEngineList() {
+    const engineList = queryElement('#engineList');
+    engineList.replaceChildren(...engines().map((engine) => createElement('li', {},
       createElement('span', {}, createElement('strong', {
-        text: e.name
+        text: engine.name
       }), createElement('div', {
         class: 'u',
-        text: e.url
+        text: engine.url
       })),
       createElement('button', {
         class: 'btn small danger',
@@ -2019,159 +2019,159 @@
         text: 'Remove',
         disabled: engines().length <= 1 ? true : null,
         onclick: () => {
-          state.settings.engines = engines().filter((x) => x.id !== e.id);
-          if (state.settings.engine === e.id) state.settings.engine = state.settings.engines[0].id;
+          state.settings.engines = engines().filter((otherEngine) => otherEngine.id !== engine.id);
+          if (state.settings.engine === engine.id) state.settings.engine = state.settings.engines[0].id;
           save();
-          renderEngList();
+          renderEngineList();
           updateSearchUI();
         }
       }))));
   }
   /* ---------- editable shortcuts ---------- */
   let listening = null;
-  const scErr = queryElement('#scErr');
-  const showScErr = (m) => {
-    scErr.textContent = m;
-    scErr.hidden = !m;
+  const shortcutError = queryElement('#shortcutError');
+  const showShortcutError = (message) => {
+    shortcutError.textContent = message;
+    shortcutError.hidden = !message;
   };
-  const sameCombo = (a, b) => a.key === b.key && a.mods.join() === b.mods.join();
+  const sameCombination = (firstBinding, secondBinding) => firstBinding.key === secondBinding.key && firstBinding.mods.join() === secondBinding.mods.join();
 
-  function validateShortcut(action, b) {
-    if (b.mods.length + 1 > 3) return 'Use at most 3 keys (modifier keys count).';
-    if (!b.mods.some((m) => m !== 'shift')) {
+  function validateShortcut(action, binding) {
+    if (binding.mods.length + 1 > 3) return 'Use at most 3 keys (modifier keys count).';
+    if (!binding.mods.some((modifier) => modifier !== 'shift')) {
       if (action !== 'focus') return 'This shortcut also works while you type, so it needs Ctrl, Alt or Meta.';
-      if (['Enter', 'Tab', 'Escape', ' ', 'Backspace', 'Delete', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(b.key)) {
+      if (['Enter', 'Tab', 'Escape', ' ', 'Backspace', 'Delete', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(binding.key)) {
         return 'That key is needed for normal navigation. Pick another one.';
       }
     }
-    for (const a of SC_ACTIONS) {
-      if (a.id !== action && sameCombo(state.settings.shortcuts[a.id], b)) return `Already used for "${a.label}".`;
+    for (const otherAction of SC_ACTIONS) {
+      if (otherAction.id !== action && sameCombination(state.settings.shortcuts[otherAction.id], binding)) return `Already used for "${otherAction.label}".`;
     }
     return '';
   }
 
   function renderShortcuts() {
-    queryElement('#scTable').replaceChildren(...SC_ACTIONS.map((a) => {
-      const on = listening === a.id;
-      const keys = on ?
+    queryElement('#shortcutTable').replaceChildren(...SC_ACTIONS.map((action) => {
+      const isListening = listening === action.id;
+      const keys = isListening ?
         createElement('em', {
           text: 'Press the new keys… (Esc cancels)'
         }) :
-        createElement('span', {}, comboParts(state.settings.shortcuts[a.id]).flatMap((p, i) => [i ? ' + ' : '', createElement('kbd', {
-          text: p
+        createElement('span', {}, comboParts(state.settings.shortcuts[action.id]).flatMap((part, index) => [index ? ' + ' : '', createElement('kbd', {
+          text: part
         })]));
       return createElement('tr', {},
         createElement('td', {
-          text: a.label
+          text: action.label
         }),
         createElement('td', {}, keys),
         createElement('td', {}, createElement('button', {
           class: 'btn small',
           type: 'button',
-          text: on ? 'Cancel' : 'Change',
+          text: isListening ? 'Cancel' : 'Change',
           onclick: () => {
-            listening = on ? null : a.id;
-            showScErr('');
+            listening = isListening ? null : action.id;
+            showShortcutError('');
             renderShortcuts();
           }
         })));
     }));
   }
 
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener('keydown', (event) => {
     if (!listening) return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (['Control', 'Shift', 'Alt', 'Meta', 'AltGraph', 'OS'].includes(e.key)) return;
-    const mods = MOD_ORDER.filter((m) => e[m + 'Key']);
-    if (e.key === 'Escape' && !mods.length) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (['Control', 'Shift', 'Alt', 'Meta', 'AltGraph', 'OS'].includes(event.key)) return;
+    const modifiers = MOD_ORDER.filter((modifier) => event[modifier + 'Key']);
+    if (event.key === 'Escape' && !modifiers.length) {
       listening = null;
-      showScErr('');
+      showShortcutError('');
       renderShortcuts();
       return;
     }
-    const b = {
-      mods,
-      key: e.key.length === 1 ? e.key.toLowerCase() : e.key
+    const binding = {
+      mods: modifiers,
+      key: event.key.length === 1 ? event.key.toLowerCase() : event.key
     };
-    if (/^(Key|Digit)/.test(e.code)) b.code = e.code;
-    const err = validateShortcut(listening, b);
-    if (err) {
-      showScErr(err);
+    if (/^(Key|Digit)/.test(event.code)) binding.code = event.code;
+    const error = validateShortcut(listening, binding);
+    if (error) {
+      showShortcutError(error);
       return;
     }
-    state.settings.shortcuts[listening] = b;
+    state.settings.shortcuts[listening] = binding;
     listening = null;
-    showScErr('');
+    showShortcutError('');
     save();
     renderShortcuts();
     updateSearchUI();
     render();
   }, true);
 
-  setDlg.addEventListener('cancel', (e) => {
-    if (listening) e.preventDefault();
+  settingsDialog.addEventListener('cancel', (event) => {
+    if (listening) event.preventDefault();
   });
-  setDlg.addEventListener('close', () => {
+  settingsDialog.addEventListener('close', () => {
     listening = null;
-    showScErr('');
+    showShortcutError('');
   });
-  queryElement('#resetScBtn').addEventListener('click', () => {
+  queryElement('#resetShortcutsBtn').addEventListener('click', () => {
     state.settings.shortcuts = DEFAULT_SHORTCUTS();
     listening = null;
-    showScErr('');
+    showShortcutError('');
     save();
     renderShortcuts();
     updateSearchUI();
     render();
   });
 
-  queryElement('#setBtn').addEventListener('click', () => {
+  queryElement('#settingsBtn').addEventListener('click', () => {
     syncSettingsUI();
-    setDlg.showModal();
+    settingsDialog.showModal();
   });
-  queryElement('#sNewTab').addEventListener('change', (e) => {
-    state.settings.newTab = e.target.value === '1';
+  queryElement('#settingNewTab').addEventListener('change', (event) => {
+    state.settings.newTab = event.target.value === '1';
     save();
     render();
   });
-  queryElement('#sIcons').addEventListener('change', (e) => {
-    state.settings.icons = e.target.checked;
-    queryElement('#sIconSrc').disabled = !e.target.checked;
-    save();
-    render();
-    updateSearchUI();
-  });
-  queryElement('#sIconSrc').addEventListener('change', (e) => {
-    state.settings.iconSource = e.target.value;
+  queryElement('#settingIcons').addEventListener('change', (event) => {
+    state.settings.icons = event.target.checked;
+    queryElement('#settingIconSource').disabled = !event.target.checked;
     save();
     render();
     updateSearchUI();
   });
-  queryElement('#sFocus').addEventListener('change', (e) => {
-    state.settings.focusOnLoad = e.target.checked;
+  queryElement('#settingIconSource').addEventListener('change', (event) => {
+    state.settings.iconSource = event.target.value;
+    save();
+    render();
+    updateSearchUI();
+  });
+  queryElement('#settingFocusOnLoad').addEventListener('change', (event) => {
+    state.settings.focusOnLoad = event.target.checked;
     save();
   });
 
-  queryElement('#engForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const name = queryElement('#eName').value.trim(),
-      url = queryElement('#eUrl').value.trim(),
-      err = queryElement('#eErr');
+  queryElement('#engineForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = queryElement('#engineName').value.trim(),
+      url = queryElement('#engineUrl').value.trim(),
+      error = queryElement('#engineError');
     if (!/^https?:\/\/.+/i.test(url) || !url.includes('%s')) {
-      err.textContent = 'The URL must start with http(s):// and contain %s where the search text goes.';
-      err.hidden = false;
+      error.textContent = 'The URL must start with http(s):// and contain %s where the search text goes.';
+      error.hidden = false;
       return;
     }
-    err.hidden = true;
+    error.hidden = true;
     state.settings.engines.push({
       id: createId(),
       name,
       url
     });
     save();
-    e.target.reset();
-    renderEngList();
+    event.target.reset();
+    renderEngineList();
     updateSearchUI();
   });
 
@@ -2181,94 +2181,94 @@
     }, state), null, 2)], {
       type: 'application/json'
     });
-    const a = createElement('a', {
+    const anchor = createElement('a', {
       href: URL.createObjectURL(blob),
       download: `dashboard-backup-${new Date().toISOString().slice(0, 10)}.json`
     });
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
   });
   /* Two import modes share one file picker: "clean" replaces everything, "merge" adds to what is there.
      A file is { "categories": [ { "name": "...", "links": [ { "name": "...", "url": "..." } ] } ] }
      (a plain list of categories also works). A full backup made with Export is accepted too. */
   let importMode = 'clean';
-  queryElement('#importCleanBtn').addEventListener('click', () => {
+  queryElement('#cleanImportBtn').addEventListener('click', () => {
     importMode = 'clean';
     queryElement('#importFile').click();
   });
-  queryElement('#importMergeBtn').addEventListener('click', () => {
+  queryElement('#mergeImportBtn').addEventListener('click', () => {
     importMode = 'merge';
     queryElement('#importFile').click();
   });
 
-  const catKey = (s) => s.trim().toLowerCase();
-  const urlKey = (u) => u.toLowerCase().replace(/\/+$/, '');
+  const categoryNameKey = (name) => name.trim().toLowerCase();
+  const normalizedUrlKey = (url) => url.toLowerCase().replace(/\/+$/, '');
 
   // Put incoming links into the existing category with the same name (case-insensitive), or create it.
   // A link whose address is already in that category is skipped.
   function mergeCategories(incoming) {
-    const r = {
+    const result = {
       added: 0,
       skipped: 0,
       created: 0
     };
-    for (const c of incoming) {
-      if (!c.links.length) continue;
-      let cat = state.categories.find((x) => catKey(x.name) === catKey(c.name));
-      if (!cat) {
-        cat = {
+    for (const category of incoming) {
+      if (!category.links.length) continue;
+      let targetCategory = state.categories.find((existingCategory) => categoryNameKey(existingCategory.name) === categoryNameKey(category.name));
+      if (!targetCategory) {
+        targetCategory = {
           id: createId(),
-          name: c.name.trim() || 'Untitled',
+          name: category.name.trim() || 'Untitled',
           collapsed: false,
           links: []
         };
-        state.categories.push(cat);
-        r.created++;
+        state.categories.push(targetCategory);
+        result.created++;
       }
-      const have = new Set(cat.links.map((l) => urlKey(l.url)));
-      for (const l of c.links) {
-        if (have.has(urlKey(l.url))) {
-          r.skipped++;
+      const existingUrls = new Set(targetCategory.links.map((link) => normalizedUrlKey(link.url)));
+      for (const link of category.links) {
+        if (existingUrls.has(normalizedUrlKey(link.url))) {
+          result.skipped++;
           continue;
         }
-        have.add(urlKey(l.url));
-        cat.links.push(l);
-        r.added++;
+        existingUrls.add(normalizedUrlKey(link.url));
+        targetCategory.links.push(link);
+        result.added++;
       }
     }
-    return r;
+    return result;
   }
 
-  queryElement('#importFile').addEventListener('change', async (e) => {
-    const f = e.target.files[0];
-    e.target.value = '';
-    if (!f) return;
-    const err = queryElement('#dataErr');
-    err.hidden = true;
-    const how = importMode;
-    const fail = (m) => {
-      err.textContent = 'Import failed: ' + m;
-      err.hidden = false;
+  queryElement('#importFile').addEventListener('change', async (event) => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    const errorElement = queryElement('#importError');
+    errorElement.hidden = true;
+    const importKind = importMode;
+    const showError = (message) => {
+      errorElement.textContent = 'Import failed: ' + message;
+      errorElement.hidden = false;
     };
-    let data, cats;
+    let data, categories;
     try {
       try {
-        data = JSON.parse(await f.text());
-      } catch (e2) {
-        return fail('this file is not valid JSON.');
+        data = JSON.parse(await file.text());
+      } catch (parseError) {
+        return showError('this file is not valid JSON.');
       }
       if (Array.isArray(data)) data = {
         categories: data
       };
-      if (!data || !Array.isArray(data.categories)) return fail('no "categories" list found in this file.');
-      cats = sanitizeCategories(data.categories, true);
-    } catch (e3) {
-      return fail(e3.message);
+      if (!data || !Array.isArray(data.categories)) return showError('no "categories" list found in this file.');
+      categories = sanitizeCategories(data.categories, true);
+    } catch (importError) {
+      return showError(importError.message);
     }
-    const nLinks = cats.reduce((n, c) => n + c.links.length, 0);
-    if (!nLinks) return fail('no valid web links found in this file.');
+    const linkCount = categories.reduce((total, category) => total + category.links.length, 0);
+    if (!linkCount) return showError('no valid web links found in this file.');
 
     const snapshot = JSON.stringify(state);
     const undo = () => {
@@ -2276,65 +2276,65 @@
       save();
       refreshAll();
     };
-    let msg;
-    if (how === 'clean') {
-      const withSettings = !!data.settings && typeof data.settings === 'object';
-      const ok = await ask('Clean import?',
-        `This removes all your current categories and links and replaces them with the ${nLinks} links in ${cats.length} categories from "${f.name}".` +
-        (withSettings ? ' The settings stored in the file are applied too.' : ' Your settings are kept.'), 'Replace everything');
-      if (!ok) return;
-      if (withSettings) state = sanitize(Object.assign({}, data, {
-        categories: cats
+    let message;
+    if (importKind === 'clean') {
+      const includeSettings = !!data.settings && typeof data.settings === 'object';
+      const confirmed = await ask('Clean import?',
+        `This removes all your current categories and links and replaces them with the ${linkCount} links in ${categories.length} categories from "${file.name}".` +
+        (includeSettings ? ' The settings stored in the file are applied too.' : ' Your settings are kept.'), 'Replace everything');
+      if (!confirmed) return;
+      if (includeSettings) state = sanitize(Object.assign({}, data, {
+        categories
       }));
-      else state.categories = cats;
-      msg = `Imported ${nLinks} links in ${cats.length} categories`;
+      else state.categories = categories;
+      message = `Imported ${linkCount} links in ${categories.length} categories`;
     } else {
-      const r = mergeCategories(cats);
-      msg = `Merged: ${r.added} added, ${r.skipped} already there, ${r.created} new ${r.created === 1 ? 'category' : 'categories'}`;
+      const mergeResult = mergeCategories(categories);
+      message = `Merged: ${mergeResult.added} added, ${mergeResult.skipped} already there, ${mergeResult.created} new ${mergeResult.created === 1 ? 'category' : 'categories'}`;
     }
     save();
     refreshAll();
     syncSettingsUI();
-    setDlg.close();
-    toast(msg, undo);
+    settingsDialog.close();
+    toast(message, undo);
   });
   queryElement('#resetBtn').addEventListener('click', async () => {
     if (!(await ask('Reset to defaults?', 'This replaces all your links, categories and settings with the defaults. It cannot be undone.', 'Reset'))) return;
-    queryElement('#dataErr').hidden = true;
+    queryElement('#importError').hidden = true;
     state = defaultState();
     save();
     refreshAll();
     syncSettingsUI();
-    setDlg.close();
+    settingsDialog.close();
     toast('Reset to defaults');
   });
 
   /* ---------- in-page confirmation dialog ---------- */
-  const askDlg = queryElement('#askDlg');
+  const confirmDialog = queryElement('#confirmDialog');
 
   function ask(title, message, okLabel) {
     return new Promise((resolve) => {
-      queryElement('#askTitle').textContent = title;
-      queryElement('#askMsg').textContent = message;
-      queryElement('#askYes').textContent = okLabel || 'OK';
+      queryElement('#confirmTitle').textContent = title;
+      queryElement('#confirmMessage').textContent = message;
+      queryElement('#confirmYes').textContent = okLabel || 'OK';
       let result = false;
-      queryElement('#askYes').onclick = () => {
+      queryElement('#confirmYes').onclick = () => {
         result = true;
-        askDlg.close();
+        confirmDialog.close();
       };
-      queryElement('#askNo').onclick = () => askDlg.close();
-      askDlg.addEventListener('close', () => resolve(result), {
+      queryElement('#confirmNo').onclick = () => confirmDialog.close();
+      confirmDialog.addEventListener('close', () => resolve(result), {
         once: true
       }); // Esc also lands here, as "no"
-      askDlg.showModal();
-      queryElement('#askNo').focus();
+      confirmDialog.showModal();
+      queryElement('#confirmNo').focus();
     });
   }
 
   /* ---------- dialogs: generic close buttons ---------- */
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-close]');
-    if (b) b.closest('dialog').close();
+  document.addEventListener('click', (event) => {
+    const closeButton = event.target.closest('[data-close]');
+    if (closeButton) closeButton.closest('dialog').close();
   });
 
   /* ---------- init ---------- */
@@ -2342,17 +2342,17 @@
     mode = state.settings.mode;
     applyTheme();
     updateSearchUI();
-    selReset = true;
+    resetSelection = true;
     render();
   }
-  window.addEventListener('storage', (e) => {
-    if (e.key === KEY) {
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY) {
       state = load();
       refreshAll();
     }
   });
 
-  queryElement('#verTxt').textContent = 'Version ' + VERSION;
+  queryElement('#versionText').textContent = 'Version ' + VERSION;
   save();
   refreshAll();
 
