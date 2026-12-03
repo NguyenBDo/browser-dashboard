@@ -140,6 +140,19 @@
 
     .engine-wrap { position: relative; }
 
+    #aiBtn {
+      border-left: 1px solid var(--border);
+      border-radius: 0;
+    }
+
+    #aiBtn[aria-pressed="true"] {
+      color: var(--accent);
+      font-weight: 600;
+      background: var(--accent-soft);
+    }
+
+    .search:not(.web) #aiBtn { display: none; }
+
     .go {
       margin: 4px;
       padding: 6px 14px;
@@ -598,6 +611,9 @@
      <ul aria-label="Search engines" class="dd" hidden="" id="engineDropdown" role="listbox">
      </ul>
     </div>
+    <button aria-label="Append -ai to web searches" aria-pressed="false" class="chip" id="aiBtn" title="Exclude AI results from searches (appends -ai)" type="button">
+     -ai
+    </button>
     <button class="go" disabled="" id="goBtn" type="button">
      Search
     </button>
@@ -725,6 +741,10 @@
    <h4>
     Search engines
    </h4>
+   <label class="check">
+    <input id="settingSearchAi" type="checkbox"/>
+    Exclude AI results from web searches (appends -ai)
+   </label>
    <ul class="eng-list" id="engineList">
    </ul>
    <form class="add-eng" id="engineForm">
@@ -942,7 +962,7 @@
   'use strict';
 
   const STORAGE_KEY = 'dash.v1';
-  const VERSION = 'V-2026-11-25/001'; // V-yyyy-mm-dd/nnn: date of the build, then a counter for that day
+  const VERSION = 'V-2026-12-03/001'; // V-yyyy-mm-dd/nnn: date of the build, then a counter for that day
   const queryElement = (selector) => document.querySelector(selector);
   const createId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
 
@@ -1085,6 +1105,7 @@
     theme: null,
     engine: 'google',
     mode: 'web',
+    searchAi: false,
     focusOnLoad: true,
     engines: DEFAULT_ENGINES(),
     shortcuts: DEFAULT_SHORTCUTS(),
@@ -1169,6 +1190,7 @@
     settings.newTab = !!settings.newTab;
     settings.focusOnLoad = settings.focusOnLoad !== false;
     settings.mode = settings.mode === 'links' ? 'links' : 'web'; // last used search type; first run = web (Google)
+    settings.searchAi = !!settings.searchAi;
     settings.icons = !!settings.icons;
     settings.iconSource = settings.iconSource === 'ddg' ? 'ddg' : 'google';
     const defaultShortcuts = DEFAULT_SHORTCUTS(),
@@ -1244,6 +1266,7 @@
   const searchInput = queryElement('#searchInput'),
     modeBtn = queryElement('#modeBtn'),
     engineBtn = queryElement('#engineBtn'),
+    aiBtn = queryElement('#aiBtn'),
     dropdown = queryElement('#engineDropdown'),
     searchBar = queryElement('#searchBar'),
     goBtn = queryElement('#goBtn');
@@ -1583,6 +1606,8 @@
     engineBtn.title = `Choose search engine (${fmtText(shortcuts.engines)})`;
     searchInput.placeholder = mode === 'links' ? `Filter your links\u2026   ( ${fmtText(shortcuts.focus)} to focus )` : `Search the web with ${engine.name}\u2026`;
     searchBar.classList.toggle('web', mode === 'web');
+    aiBtn.setAttribute('aria-pressed', String(state.settings.searchAi));
+    aiBtn.title = state.settings.searchAi ? 'AI results are excluded from searches (click to include them)' : 'Exclude AI results from searches (appends -ai)';
     updateGo();
   }
 
@@ -1612,14 +1637,27 @@
     focusSearch();
   }
 
+  // Append "-ai" unless the query already excludes AI results.
+  function withAiFilter(text) {
+    if (!state.settings.searchAi) return text;
+    return /(^|\s)-ai\b/i.test(text) ? text : `${text} -ai`;
+  }
+
   function submitSearch(invertNewTab) {
     if (mode === 'links') {
       if (query.trim() && matchedLinks[selectedIndex]) openUrl(matchedLinks[selectedIndex].link.url, invertNewTab);
     } else if (query.trim()) {
-      const url = currentEngine().url.replace('%s', () => encodeURIComponent(query.trim()));
+      const url = currentEngine().url.replace('%s', () => encodeURIComponent(withAiFilter(query.trim())));
       openUrl(url, invertNewTab);
     }
   }
+
+  aiBtn.addEventListener('click', () => {
+    state.settings.searchAi = !state.settings.searchAi;
+    save();
+    updateSearchUI();
+    searchInput.focus();
+  });
 
   searchInput.addEventListener('input', () => {
     query = searchInput.value;
@@ -2000,6 +2038,7 @@
     queryElement('#settingIconSource').value = state.settings.iconSource;
     queryElement('#settingIconSource').disabled = !state.settings.icons;
     queryElement('#settingFocusOnLoad').checked = state.settings.focusOnLoad;
+    queryElement('#settingSearchAi').checked = state.settings.searchAi;
     renderEngineList();
     renderShortcuts();
   }
@@ -2151,6 +2190,11 @@
   queryElement('#settingFocusOnLoad').addEventListener('change', (event) => {
     state.settings.focusOnLoad = event.target.checked;
     save();
+  });
+  queryElement('#settingSearchAi').addEventListener('change', (event) => {
+    state.settings.searchAi = event.target.checked;
+    save();
+    updateSearchUI();
   });
 
   queryElement('#engineForm').addEventListener('submit', (event) => {

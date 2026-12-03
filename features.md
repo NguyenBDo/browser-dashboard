@@ -4,6 +4,7 @@
 - Web search using a configurable search engine.
 - Local link filtering/search across link names, domains, and category names.
 - Switch between web search and local-link mode.
+- Optional `-ai` toggle (search-bar button and settings) that appends `-ai` to web searches to exclude AI results.
 - Configurable search engines, including custom engines using `%s` as the query placeholder.
 - Keyboard navigation through matching links and search-engine choices.
 - Configurable keyboard shortcuts (up to three keys per action).
